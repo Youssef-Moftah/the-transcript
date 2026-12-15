@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }: { searchParams: { ep?: 
   const yt = m.media_type === "youtube" && typeof m.media_url === "string" ? youtubeId(m.media_url) : null;
   const image = typeof m.cover_url === "string" && m.cover_url ? m.cover_url : yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : "/opengraph-image";
   const guest = typeof m.guest === "string" && m.guest ? `With ${m.guest}. ` : "";
-  const description = `${guest}${plain(p.content, 140)}`.trim() || "A NextGen Bio podcast episode.";
+  const description = `${guest}${plain(p.content, 140)}`.trim() || "A THE TRANSCRIPT podcast episode.";
   const title = `${p.title} (podcast)`;
   return { title, description, openGraph: { title, description, images: [image] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
 }

@@ -35,9 +35,9 @@ export default async function ArticlePage({ params }: { params: { id: string } }
   const { data: mySave } = user ? await supabase.from("saves").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle() : { data: null };
   return (
     <article className="max-w-[680px] pb-24 pr-6 pt-32">
-      <Link href="/articles" className="text-sm text-slate7 underline">All articles</Link>
+      <Link href="/articles" className="font-mono text-xs uppercase tracking-[0.16em] text-slate5 underline underline-offset-4 hover:text-slate9">← All articles</Link>
       {post.status !== "published" && (
-        <p className="mt-6 flex flex-wrap items-center gap-3 border-2 border-slate9 p-3 font-bold">
+        <p className="mt-6 flex flex-wrap items-center gap-3 border border-slate9 p-3 font-mono text-xs uppercase tracking-wider">
           <span>{post.status === "pending" ? "Under review. Only you and the editors can see this." : "Draft. Only you and the editors can see this."}</span>
           {user?.id === post.author_id && (
             <>
@@ -47,12 +47,12 @@ export default async function ArticlePage({ params }: { params: { id: string } }
           )}
         </p>
       )}
-      <h1 dir="auto" className="mt-6 text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">{post.title}</h1>
-      <Link href={`/u/${post.profiles?.username ?? post.author_id}`} className="mt-8 flex items-center gap-3">
-        <Avatar url={post.profiles?.avatar_url} name={post.profiles?.full_name} size={48} />
+      <h1 dir="auto" className="mt-6 font-serif text-4xl leading-[1.04] tracking-tight md:text-6xl">{post.title}</h1>
+      <Link href={`/u/${post.profiles?.username ?? post.author_id}`} className="mt-8 flex items-center gap-3 border-y border-slate3 py-4">
+        <Avatar url={post.profiles?.avatar_url} name={post.profiles?.full_name} size={46} />
         <span>
-          <span className="block font-bold">{post.profiles?.full_name ?? "Anonymous"}</span>
-          <span className="text-sm text-slate5">{readMinutes(post.content)} min read · {new Date(post.created_at).toLocaleDateString()}</span>
+          <span className="block font-semibold">{post.profiles?.full_name ?? "Anonymous"}</span>
+          <span className="font-mono text-xs text-slate5">{readMinutes(post.content)} min read · {new Date(post.created_at).toLocaleDateString()}</span>
         </span>
       </Link>
       <div className="reading mt-12"><Markdown>{post.content}</Markdown></div>

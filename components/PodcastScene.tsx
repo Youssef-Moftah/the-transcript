@@ -6,10 +6,10 @@ import ReportButton from "./ReportButton";
 
 export interface Episode { id: string | number; title: string; guest: string; topic: string; date: string; duration: string; notes: string[]; mediaUrl?: string; mediaType?: "audio" | "video" | "youtube"; youtubeId?: string; thumbnailUrl?: string; tags?: string[]; transcript?: string }
 
-const COVERS = ["#3C515E", "#708693", "#D9A15F", "#B7C4CC"];
-const INKS = ["#F8FAFC", "#1D2B36", "#1D2B36", "#1D2B36"];
-const RADIUS = 5.5;
-const DISC = 1.3;
+const COVERS = ["#181A1F", "#2B2824", "#C28E54", "#363A42"];
+const INKS = ["#F2EFE9", "#F2EFE9", "#090A0C", "#F2EFE9"];
+const RADIUS = 5.6;
+const DISC = 1.44;
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number) {
   let line = ""; let yy = y;
@@ -21,29 +21,33 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   return yy;
 }
 function grooves(ctx: CanvasRenderingContext2D, color: string) {
-  ctx.strokeStyle = color; ctx.lineWidth = 2;
-  for (let r = 140; r < 500; r += 14) { ctx.beginPath(); ctx.arc(512, 512, r, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.strokeStyle = color; ctx.lineWidth = 1.4;
+  for (let r = 135; r < 502; r += 11) { ctx.beginPath(); ctx.arc(512, 512, r, 0, Math.PI * 2); ctx.stroke(); }
 }
 function drawCover(c: CanvasRenderingContext2D, ep: Episode, i: number, img?: HTMLImageElement) {
   const ink = INKS[i % 4];
+  const serif = "Georgia, 'Times New Roman', serif";
+  const mono = "'IBM Plex Mono', ui-monospace, monospace";
   if (img) { // thumbnail / cover image fills the whole disc
     const w = img.naturalWidth, h = img.naturalHeight;
     let side = Math.min(w, h), sx = (w - side) / 2, sy = (h - side) / 2;
-    if (/ytimg|youtube/.test(img.src) && Math.abs(w / h - 4 / 3) < 0.05) { side = (w * 9) / 16; sx = (w - side) / 2; sy = (h - side) / 2; } // skip YouTube's black bars
+    if (/ytimg|youtube/.test(img.src) && Math.abs(w / h - 4 / 3) < 0.05) { side = (w * 9) / 16; sx = (w - side) / 2; sy = (h - side) / 2; }
     c.drawImage(img, sx, sy, side, side, 0, 0, 1024, 1024);
-    grooves(c, "rgba(0,0,0,0.12)");
-    c.fillStyle = "#1D2B36"; c.beginPath(); c.arc(512, 512, 110, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#D9A15F"; c.textAlign = "center"; c.font = "700 44px 'Helvetica Neue', Arial, sans-serif";
-    c.fillText(`EP ${String(i + 1).padStart(2, "0")}`, 512, 526);
+    grooves(c, "rgba(255,255,255,0.09)");
+    c.fillStyle = "#090A0C"; c.beginPath(); c.arc(512, 512, 108, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "rgba(194,142,84,0.65)"; c.lineWidth = 3; c.beginPath(); c.arc(512, 512, 108, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = "#F2EFE9"; c.textAlign = "center"; c.font = `500 36px ${mono}`;
+    c.fillText(`EP ${String(i + 1).padStart(2, "0")}`, 512, 524);
     return;
   }
   c.fillStyle = COVERS[i % 4]; c.fillRect(0, 0, 1024, 1024);
-  grooves(c, "rgba(0,0,0,0.10)");
-  c.fillStyle = ink; c.textAlign = "center"; c.font = "900 92px 'Helvetica Neue', Arial, sans-serif";
-  wrap(c, ep.title.toUpperCase(), 512, 250, 640, 92);
-  c.fillStyle = "#1D2B36"; c.beginPath(); c.arc(512, 560, 120, 0, Math.PI * 2); c.fill();
-  c.fillStyle = "#D9A15F"; c.font = "700 44px 'Helvetica Neue', Arial, sans-serif"; c.fillText(`EP ${String(i + 1).padStart(2, "0")}`, 512, 572);
-  c.fillStyle = ink; c.font = "700 46px 'Helvetica Neue', Arial, sans-serif"; c.fillText(ep.topic, 512, 800);
+  grooves(c, "rgba(255,255,255,0.07)");
+  c.fillStyle = ink; c.textAlign = "center"; c.font = `400 84px ${serif}`;
+  wrap(c, ep.title, 512, 248, 660, 88);
+  c.fillStyle = "#090A0C"; c.beginPath(); c.arc(512, 550, 114, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = "#C28E54"; c.lineWidth = 3; c.beginPath(); c.arc(512, 550, 114, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = "#F2EFE9"; c.font = `500 36px ${mono}`; c.fillText(`EP ${String(i + 1).padStart(2, "0")}`, 512, 562);
+  c.fillStyle = ink; c.font = `500 34px ${mono}`; c.fillText(ep.topic.toUpperCase(), 512, 792);
 }
 function paintImage(c: CanvasRenderingContext2D, img: HTMLImageElement) {
   const w = img.naturalWidth, h = img.naturalHeight;
@@ -52,38 +56,40 @@ function paintImage(c: CanvasRenderingContext2D, img: HTMLImageElement) {
   c.drawImage(img, sx, sy, side, side, 0, 0, 1024, 1024);
 }
 
-/** Back of the disc: the cover artwork, darkened, with the title, guest and chapters on top. */
+/** Back of the disc: editorial tracklist & chapters on darkened artwork (A24 coin-toss flip). */
 function drawBack(c: CanvasRenderingContext2D, ep: Episode, i: number, img?: HTMLImageElement) {
-  const sans = "'Helvetica Neue', Arial, sans-serif";
+  const serif = "Georgia, 'Times New Roman', serif";
+  const mono = "'IBM Plex Mono', ui-monospace, monospace";
   if (img) paintImage(c, img);
   else {
     const g = c.createRadialGradient(330, 300, 0, 512, 512, 760);
-    g.addColorStop(0, COVERS[i % 4]); g.addColorStop(1, "#1D2B36");
+    g.addColorStop(0, COVERS[i % 4]); g.addColorStop(1, "#090A0C");
     c.fillStyle = g; c.fillRect(0, 0, 1024, 1024);
   }
-  c.fillStyle = "rgba(14,22,28,0.55)"; c.fillRect(0, 0, 1024, 1024);
-  grooves(c, "rgba(255,255,255,0.07)");
-  c.shadowColor = "rgba(0,0,0,0.55)"; c.shadowBlur = 14;
-  c.textAlign = "center"; c.fillStyle = "#F8FAFC";
+  c.fillStyle = "rgba(9,10,12,0.72)"; c.fillRect(0, 0, 1024, 1024);
+  grooves(c, "rgba(255,255,255,0.06)");
+  c.shadowColor = "rgba(0,0,0,0.6)"; c.shadowBlur = 14;
+  c.textAlign = "center"; c.fillStyle = "#F2EFE9";
   const long = ep.title.length > 26;
-  c.font = `900 ${long ? 64 : 80}px ${sans}`;
-  const endY = wrap(c, ep.title.toUpperCase(), 512, 190, 640, long ? 72 : 88);
-  c.fillStyle = "#B7C4CC"; c.font = `500 36px ${sans}`; c.fillText(`with ${ep.guest}`, 512, endY + 54);
+  c.font = `400 ${long ? 62 : 78}px ${serif}`;
+  const endY = wrap(c, ep.title, 512, 195, 650, long ? 70 : 84);
+  c.fillStyle = "#C28E54"; c.font = `500 30px ${mono}`; c.fillText(`WITH ${ep.guest.toUpperCase()}`, 512, endY + 54);
   c.shadowBlur = 0; c.shadowColor = "transparent";
-  c.fillStyle = "rgba(14,22,28,0.95)"; c.beginPath(); c.arc(512, 512, 46, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#090A0C"; c.beginPath(); c.arc(512, 512, 42, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = "rgba(242,239,233,0.28)"; c.lineWidth = 2; c.beginPath(); c.arc(512, 512, 42, 0, Math.PI * 2); c.stroke();
   c.shadowColor = "rgba(0,0,0,0.55)"; c.shadowBlur = 10;
   const fit = (t: string, w: number) => { let x = t; while (x.length > 1 && c.measureText(x).width > w) x = x.slice(0, -1); return x === t ? t : `${x.trimEnd()}…`; };
-  c.font = `500 42px ${sans}`;
-  if (!ep.notes.length) { c.fillStyle = "#B7C4CC"; c.textAlign = "center"; c.fillText("No timestamps for this episode", 512, 700); }
+  c.font = `400 34px ${mono}`;
+  if (!ep.notes.length) { c.fillStyle = "#9EA3AB"; c.textAlign = "center"; c.fillText("NO TIMESTAMPS FOR THIS EPISODE", 512, 695); }
   ep.notes.slice(0, 5).forEach((line, k) => {
-    const y = 625 + k * 62;
+    const y = 625 + k * 60;
     const m = line.match(/^(\d{1,2}(?::\d{2}){1,2})\s+(.+)$/);
-    if (!m) { c.textAlign = "center"; c.fillStyle = "#F8FAFC"; c.fillText(fit(line, 620), 512, y); return; }
+    if (!m) { c.textAlign = "center"; c.fillStyle = "#F2EFE9"; c.fillText(fit(line, 620), 512, y); return; }
     const stamp = `${m[1]}   `;
     const rest = fit(m[2], 620 - c.measureText(stamp).width);
     const x0 = 512 - (c.measureText(stamp).width + c.measureText(rest).width) / 2;
-    c.textAlign = "left"; c.fillStyle = "#D9A15F"; c.fillText(stamp, x0, y);
-    c.fillStyle = "#F8FAFC"; c.fillText(rest, x0 + c.measureText(stamp).width, y);
+    c.textAlign = "left"; c.fillStyle = "#C28E54"; c.fillText(stamp, x0, y);
+    c.fillStyle = "#F2EFE9"; c.fillText(rest, x0 + c.measureText(stamp).width, y);
   });
   c.shadowBlur = 0; c.shadowColor = "transparent";
 }
@@ -94,19 +100,19 @@ function makeTextures(ep: Episode, i: number) {
     const c = cv.getContext("2d")!; draw(c);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
   };
-  const ink = INKS[i % 4];
   const front = mk((c) => drawCover(c, ep, i));
   const back = mk((c) => drawBack(c, ep, i));
   return [front, back] as const;
 }
 
-function Disc({ ep, index, total, active, flipped, rotation, onClick }: {
-  ep: Episode; index: number; total: number; active: number; flipped: boolean; rotation: React.MutableRefObject<number>; onClick: () => void;
+function Disc({ ep, index, total, active, flipped, playing, rotation, onClick }: {
+  ep: Episode; index: number; total: number; active: number; flipped: boolean; playing: boolean; rotation: React.MutableRefObject<number>; onClick: () => void;
 }) {
   const group = useRef<THREE.Group>(null);
   const flipper = useRef<THREE.Group>(null);
+  const spinner = useRef<THREE.Group>(null);
   const flip = useRef(0);
-  const sc = useRef(0.82);
+  const sc = useRef(0.78);
   const [front, back] = useMemo(() => makeTextures(ep, index), [ep, index]);
   useEffect(() => {
     if (!ep.thumbnailUrl) return;
@@ -118,22 +124,27 @@ function Disc({ ep, index, total, active, flipped, rotation, onClick }: {
     const a = (index / total) * Math.PI * 2 - rotation.current;
     const g = group.current!;
     const on = index === active;
-    g.position.set(Math.sin(a) * RADIUS, on ? Math.sin(state.clock.elapsedTime * 0.9) * 0.05 : 0, Math.cos(a) * RADIUS - RADIUS);
+    g.position.set(Math.sin(a) * RADIUS, on ? Math.sin(state.clock.elapsedTime * 0.85) * 0.045 : 0, Math.cos(a) * RADIUS - RADIUS);
     g.rotation.y = a;
-    sc.current = THREE.MathUtils.damp(sc.current, on ? (flipped ? 1.12 : 1) : 0.82, 4, dt);
+    sc.current = THREE.MathUtils.damp(sc.current, on ? (flipped ? 1.1 : 1.02) : 0.76, 4.2, dt);
     g.scale.setScalar(sc.current);
-    flip.current = THREE.MathUtils.damp(flip.current, index === active && flipped ? Math.PI : 0, 6, dt);
+    flip.current = THREE.MathUtils.damp(flip.current, on && flipped ? Math.PI : 0, 5.5, dt);
     flipper.current!.rotation.y = flip.current;
-    const p = Math.min(1, Math.max(0, flip.current / Math.PI)); // lift toward the viewer mid-flip, like a tossed coin
-    flipper.current!.position.z = Math.sin(p * Math.PI) * 0.7;
-    flipper.current!.rotation.x = Math.sin(p * Math.PI) * 0.12;
+    const p = Math.min(1, Math.max(0, flip.current / Math.PI));
+    flipper.current!.position.z = Math.sin(p * Math.PI) * 0.72;
+    flipper.current!.rotation.x = Math.sin(p * Math.PI) * 0.1;
+    if (spinner.current && on && playing && !flipped) {
+      spinner.current.rotation.z -= dt * 0.55;
+    }
   });
   return (
     <group ref={group} onClick={(e) => { e.stopPropagation(); onClick(); }}>
       <group ref={flipper}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[DISC, DISC, 0.16, 96]} /><meshStandardMaterial color="#10181e" roughness={0.6} metalness={0.2} /></mesh>
-        <mesh position={[0, 0, 0.09]}><circleGeometry args={[DISC * 0.998, 96]} /><meshBasicMaterial map={front} toneMapped={false} /></mesh>
-        <mesh position={[0, 0, -0.09]} rotation={[0, Math.PI, 0]}><circleGeometry args={[DISC * 0.998, 96]} /><meshBasicMaterial map={back} toneMapped={false} /></mesh>
+        <group ref={spinner}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[DISC, DISC, 0.09, 96]} /><meshPhysicalMaterial color="#101216" roughness={0.32} metalness={0.65} clearcoat={0.5} /></mesh>
+          <mesh position={[0, 0, 0.05]}><circleGeometry args={[DISC * 0.996, 96]} /><meshBasicMaterial map={front} toneMapped={false} /></mesh>
+          <mesh position={[0, 0, -0.05]} rotation={[0, Math.PI, 0]}><circleGeometry args={[DISC * 0.996, 96]} /><meshBasicMaterial map={back} toneMapped={false} /></mesh>
+        </group>
       </group>
     </group>
   );
@@ -247,13 +258,35 @@ export default function PodcastScene({ episodes, initial = 0 }: { episodes: Epis
       e.preventDefault(); if (lock.current) return; lock.current = true;
       go(e.deltaY > 0 ? 1 : -1); setTimeout(() => (lock.current = false), 500);
     };
-    let y0 = 0;
-    const ts = (e: TouchEvent) => (y0 = e.touches[0].clientY);
-    const te = (e: TouchEvent) => { const d = y0 - e.changedTouches[0].clientY; if (Math.abs(d) > 50) go(d > 0 ? 1 : -1); };
+    let y0 = 0, x0 = 0, ptrDown = false, px0 = 0;
+    const ts = (e: TouchEvent) => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; };
+    const te = (e: TouchEvent) => {
+      const dy = y0 - e.changedTouches[0].clientY;
+      const dx = x0 - e.changedTouches[0].clientX;
+      const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (Math.abs(d) > 45) go(d > 0 ? 1 : -1);
+    };
+    const pd = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "BUTTON" || tag === "INPUT" || tag === "A" || tag === "IFRAME" || tag === "VIDEO") return;
+      ptrDown = true; px0 = e.clientX;
+    };
+    const pu = (e: PointerEvent) => {
+      if (!ptrDown) return;
+      ptrDown = false;
+      const dx = px0 - e.clientX;
+      if (Math.abs(dx) > 55) go(dx > 0 ? 1 : -1);
+    };
     window.addEventListener("keydown", key);
     window.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("touchstart", ts); window.addEventListener("touchend", te);
-    return () => { window.removeEventListener("keydown", key); window.removeEventListener("wheel", wheel); window.removeEventListener("touchstart", ts); window.removeEventListener("touchend", te); };
+    window.addEventListener("pointerdown", pd); window.addEventListener("pointerup", pu);
+    return () => {
+      window.removeEventListener("keydown", key); window.removeEventListener("wheel", wheel);
+      window.removeEventListener("touchstart", ts); window.removeEventListener("touchend", te);
+      window.removeEventListener("pointerdown", pd); window.removeEventListener("pointerup", pu);
+    };
   });
 
   useEffect(() => { // simulated clock when an episode has no audio file
@@ -356,12 +389,12 @@ export default function PodcastScene({ episodes, initial = 0 }: { episodes: Epis
       img.src = e.thumbnailUrl;
     });
   }, [episodes]);
-  const tone = toneStyle(tones[String(ep.id)] ?? [29, 43, 54]);
+  const tone = toneStyle(tones[String(ep.id)] ?? [10, 11, 13]);
 
   const isVideo = ep.mediaType === "video" || ep.mediaType === "youtube";
   const hideDiscs = isVideo && mode !== "idle";
-  const btn = "pointer-events-auto text-xs font-bold uppercase tracking-widest transition-opacity hover:opacity-60";
-  const label = "text-[0.65rem] uppercase tracking-widest text-[color:var(--dim)]";
+  const btn = "pointer-events-auto font-mono text-[0.68rem] font-medium uppercase tracking-[0.16em] transition-opacity hover:opacity-60";
+  const label = "font-mono text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--dim)]";
   const topics = ep.tags?.length ? ep.tags : [ep.topic];
   const highlights = ep.notes.slice(0, 6).map((l) => {
     const m = l.match(/^(\d{1,2}(?::\d{2}){1,2})\s+(.+)$/);
@@ -369,7 +402,7 @@ export default function PodcastScene({ episodes, initial = 0 }: { episodes: Epis
   }).slice(0, 2);
 
   return (
-    <div className="surface-dark relative h-[calc(100vh-4rem)] overflow-hidden transition-colors duration-700 [&_*]:transition-[color,background-color,border-color,opacity] [&_*]:duration-300"
+    <div className="surface-dark bleed relative h-[calc(100vh-4rem)] overflow-hidden transition-colors duration-700 [&_*]:transition-[color,background-color,border-color,opacity] [&_*]:duration-300"
       style={{ backgroundColor: tone.bg, color: tone.fg, ["--dim" as string]: tone.dim } as React.CSSProperties}>
       {ep.mediaUrl && ep.mediaType !== "video" && (
         <audio key={String(ep.id)} ref={(el) => { media.current = el; }} src={ep.mediaUrl}
@@ -402,16 +435,38 @@ export default function PodcastScene({ episodes, initial = 0 }: { episodes: Epis
       )}
 
       <div className={`absolute inset-0 transition-opacity duration-500 ${hideDiscs ? "pointer-events-none opacity-0" : ""}`}>
-        <Canvas flat dpr={[1, 1.75]} camera={{ position: [0, 0, 7.4], fov: 50 }}>
-          <ambientLight intensity={1.1} />
-          <directionalLight position={[3, 4, 6]} intensity={1.2} />
+        <Canvas flat dpr={[1, 1.75]} camera={{ position: [0, 0, 7.6], fov: 48 }}>
+          <ambientLight intensity={1.15} />
+          <directionalLight position={[4, 5, 7]} intensity={1.35} />
           <Rig rotation={rotation} target={target} />
           {episodes.map((e, i) => (
-            <Disc key={e.id} ep={e} index={i} total={n} active={active} flipped={flipped} rotation={rotation}
+            <Disc key={e.id} ep={e} index={i} total={n} active={active} flipped={flipped} playing={mode === "playing"} rotation={rotation}
               onClick={() => (i === active ? setFlipped((f) => !f) : goTo(i))} />
           ))}
         </Canvas>
       </div>
+
+      {/* Subtle A24-style side orbital arrows */}
+      {!hideDiscs && n > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous episode"
+            className="pointer-events-auto absolute left-5 top-1/2 z-20 hidden -translate-y-1/2 font-mono text-[0.68rem] uppercase tracking-[0.2em] opacity-55 transition-opacity hover:opacity-100 md:block"
+          >
+            ← Prev
+          </button>
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next episode"
+            className="pointer-events-auto absolute right-5 top-1/2 z-20 hidden -translate-y-1/2 font-mono text-[0.68rem] uppercase tracking-[0.2em] opacity-55 transition-opacity hover:opacity-100 md:block"
+          >
+            Next →
+          </button>
+        </>
+      )}
 
       {showTranscript && cues.length > 0 && (
         <aside aria-label="Transcript" style={{ backgroundColor: tone.bg }}
@@ -433,18 +488,21 @@ export default function PodcastScene({ episodes, initial = 0 }: { episodes: Epis
           </ol>
         </aside>
       )}
-      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between pb-6 pl-12 pr-5 pt-20 md:pl-20">
+
+      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-6 pb-7 pt-20 md:px-10">
         <div className="grid items-start gap-4 md:grid-cols-[1fr_auto_1fr]">
           <div className="relative">
-            <button className={btn} aria-expanded={showIndex} onClick={() => setShowIndex(!showIndex)}>Index</button>
+            <button className={btn} aria-expanded={showIndex} onClick={() => setShowIndex(!showIndex)}>
+              Index ({String(episodes.length).padStart(2, "0")})
+            </button>
             {showIndex && (
               <ul aria-label="Episode index" style={{ backgroundColor: tone.bg }}
-                className="pointer-events-auto absolute left-0 top-8 z-30 max-h-[50vh] w-80 space-y-3 overflow-y-auto border border-[color:var(--dim)] p-4 text-sm">
+                className="pointer-events-auto absolute left-0 top-8 z-30 max-h-[52vh] w-80 space-y-3 overflow-y-auto border border-[color:var(--dim)] p-5 text-sm">
                 {episodes.map((e, i) => (
                   <li key={e.id}>
                     <button onClick={() => { goTo(i); setShowIndex(false); }} aria-current={i === active}
-                      className={`block text-left hover:opacity-60 ${i === active ? "font-bold" : ""}`}>
-                      <span className="block">{e.title}</span>
+                      className={`block text-left transition-opacity hover:opacity-60 ${i === active ? "font-semibold" : "opacity-80"}`}>
+                      <span className="block font-serif text-lg leading-tight">{e.title}</span>
                       <span className={label}>{fmtDate(e.date)}</span>
                     </button>
                   </li>
@@ -452,13 +510,15 @@ export default function PodcastScene({ episodes, initial = 0 }: { episodes: Epis
               </ul>
             )}
           </div>
-          <p className="hidden text-center text-sm font-bold md:block">Discover the NextGen Bio library of episodes</p>
+          <p className="hidden text-center font-mono text-[0.68rem] uppercase tracking-[0.2em] opacity-75 md:block">
+            THE TRANSCRIPT · AUDIO ARCHIVE · {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+          </p>
           <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1">
             {mode !== "idle" && <button className={btn} onClick={() => setMode(mode === "playing" ? "paused" : "playing")}>{mode === "playing" ? "Pause" : "Play"}</button>}
             {cues.length > 0 && <button className={btn} aria-expanded={showTranscript} onClick={() => setShowTranscript(!showTranscript)}>Transcript</button>}
             <button className={btn} onClick={share}>{copied ? "Link copied" : "Share"}</button>
             {/^[0-9a-f-]{36}$/i.test(String(ep.id)) && <ReportButton targetType="post" targetId={String(ep.id)} className={btn} />}
-            <span className="font-mono text-xs tabular-nums">{fmt(time)} / {liveDur ? fmt(liveDur) : ep.duration}</span>
+            <span className="font-mono text-xs tabular-nums opacity-85">{fmt(time)} / {liveDur ? fmt(liveDur) : ep.duration}</span>
             {mode !== "idle" && (
               <>
                 <button className={btn} aria-pressed={muted} onClick={() => setMuted(!muted)}>{muted ? "Sound off" : "Sound"}</button>
@@ -471,21 +531,23 @@ export default function PodcastScene({ episodes, initial = 0 }: { episodes: Epis
 
         <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_minmax(0,520px)_1fr] lg:items-end lg:gap-8">
           <div key={String(ep.id)} className="swap order-2 lg:order-none">
-            <h2 className="text-2xl font-black uppercase leading-none tracking-tight md:text-4xl" aria-live="polite">{ep.title}</h2>
+            <h2 className="font-serif text-3xl leading-[1.02] tracking-tight md:text-5xl" aria-live="polite">{ep.title}</h2>
             <dl className="mt-4 grid max-w-md grid-cols-3 gap-4 text-sm">
-              <div><dt className={label}>Guest</dt><dd className="mt-1 font-bold">{ep.guest}</dd></div>
-              <div><dt className={label}>Date</dt><dd className="mt-1 font-bold">{fmtDate(ep.date)}</dd></div>
-              <div><dt className={label}>Topics</dt><dd className="mt-1 font-bold capitalize">{topics.slice(0, 3).map((t) => <span key={t} className="block">{t}</span>)}</dd></div>
+              <div><dt className={label}>Guest</dt><dd className="mt-1 font-medium">{ep.guest}</dd></div>
+              <div><dt className={label}>Date</dt><dd className="mt-1 font-medium">{fmtDate(ep.date)}</dd></div>
+              <div><dt className={label}>Topics</dt><dd className="mt-1 font-medium capitalize">{topics.slice(0, 3).map((t) => <span key={t} className="block">{t}</span>)}</dd></div>
             </dl>
           </div>
 
           <div className="pointer-events-auto order-1 w-full lg:order-none lg:justify-self-center">
             {mode === "idle" ? (
               <div className="text-center">
-                <button onClick={startPlay} className="text-lg font-black uppercase tracking-widest transition-opacity hover:opacity-60 md:text-2xl">
+                <button onClick={startPlay} className="font-mono text-sm uppercase tracking-[0.26em] transition-opacity hover:opacity-60 md:text-base">
                   {isVideo ? "Tap to play" : "Tap for sound"}
                 </button>
-                <p className="mt-2 hidden text-xs text-[color:var(--dim)] sm:block">Scroll or swipe to rotate. Space or click to flip. Arrow keys skip 5 seconds.</p>
+                <p className="mt-2 hidden font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[color:var(--dim)] sm:block">
+                  Scroll or swipe to orbit · Click disc to flip · Arrows skip 5s
+                </p>
               </div>
             ) : seekable ? (
               <div>
@@ -510,7 +572,7 @@ export default function PodcastScene({ episodes, initial = 0 }: { episodes: Epis
                 )}
               </div>
             ) : (
-              <p className="text-center text-xs text-[color:var(--dim)]">This is a sample episode, so there is no audio to control.</p>
+              <p className="text-center font-mono text-xs text-[color:var(--dim)]">No audio source attached to this episode yet.</p>
             )}
           </div>
 
@@ -519,7 +581,7 @@ export default function PodcastScene({ episodes, initial = 0 }: { episodes: Epis
               <button key={h.text} disabled={!seekable || mode === "idle" || !Number.isFinite(h.t)} onClick={() => seekTo(h.t)}
                 className="pointer-events-auto block text-left enabled:hover:opacity-60 disabled:cursor-default lg:text-right">
                 {h.stamp && <span className={`${label} block`}>{h.stamp}</span>}
-                <span className="block text-lg font-bold leading-tight">{h.text}</span>
+                <span className="block font-serif text-lg leading-tight">{h.text}</span>
               </button>
             ))}
           </div>

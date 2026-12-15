@@ -42,7 +42,21 @@ export default async function Admin() {
   const { data: feedback } = profile.role === "admin"
     ? await supabase.from("feedback").select("id, kind, message, status, created_at, profiles(full_name)").order("created_at", { ascending: false })
     : { data: [] };
+  const pubRes = await supabase.from("publishers").select("*").order("display_order", { ascending: true }).order("created_at", { ascending: true });
   const admins = ((users ?? []) as { id: string; role: string; created_at?: string }[]).filter((u) => u.role === "admin").sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? ""));
   const isOwner = admins.length > 0 && admins[0].id === (user?.id ?? "");
-  return <AdminClient role={profile.role} meId={user?.id ?? ""} isOwner={isOwner} posts={(posts ?? []) as never} settings={mergeSettings((settings ?? []) as never)} users={users ?? []} feedback={(feedback ?? []) as never} reports={reports} />;
+  return (
+    <AdminClient
+      role={profile.role}
+      meId={user?.id ?? ""}
+      isOwner={isOwner}
+      posts={(posts ?? []) as never}
+      settings={mergeSettings((settings ?? []) as never)}
+      users={users ?? []}
+      feedback={(feedback ?? []) as never}
+      reports={reports}
+      publishers={(pubRes.data ?? []) as never}
+      publishersMigrationPending={Boolean(pubRes.error)}
+    />
+  );
 }

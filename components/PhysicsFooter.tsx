@@ -1,6 +1,8 @@
 "use client";
 import { useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
+import BrandLogo from "./BrandLogo";
 
 /** Elastic SVG string: drag it, release, and it snaps back with GSAP elastic easing. */
 export default function PhysicsFooter() {
@@ -34,15 +36,49 @@ export default function PhysicsFooter() {
       onUpdate: () => draw(state.x, state.y * 2 - Y),
     });
   };
+
   return (
-    <footer className="surface-dark bg-slate9 text-paper border-t border-slate7 pt-16 pb-6 pl-10 md:pl-16 pr-6">
-      <p className="brut text-[8vw]">Pull the string.</p>
-      <svg ref={svg} viewBox={`0 0 ${W} 120`} className="w-full h-28 cursor-grab active:cursor-grabbing touch-none"
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <path ref={path} d={`M0 ${Y} Q ${W / 2} ${Y} ${W} ${Y}`} stroke="#D9A15F" strokeWidth="3" fill="none" />
-        <rect x="0" y="0" width={W} height="120" fill="transparent" />
-      </svg>
-      <p className="text-slate3 text-sm">© NextGen Bio — written by students, edited by students.</p>
+    <footer
+      id="app-footer"
+      className="surface-dark border-t border-[#23262C] bg-[#090A0C] pb-10 pl-10 pr-6 pt-16 text-[#F2EFE9] md:pl-64"
+    >
+      <div className="max-w-6xl">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#9EA3AB]">
+              Interactive Colophon
+            </p>
+            <p className="mt-2 font-serif text-[clamp(2.4rem,6vw,5rem)] leading-none">
+              Pull the strand.
+            </p>
+          </div>
+          <BrandLogo variant="primary" polarity="light" size="sm" showTagline />
+        </div>
+
+        <svg
+          ref={svg}
+          viewBox={`0 0 ${W} 120`}
+          className="h-24 w-full cursor-grab touch-none active:cursor-grabbing"
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+        >
+          <path ref={path} d={`M0 ${Y} Q ${W / 2} ${Y} ${W} ${Y}`} stroke="#C28E54" strokeWidth="2" fill="none" />
+          <rect x="0" y="0" width={W} height="120" fill="transparent" />
+        </svg>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono text-xs text-[#9EA3AB]">
+          <span>© THE TRANSCRIPT — written by students, edited by students.</span>
+          <div className="flex flex-wrap gap-6">
+            <Link href="/articles" className="hover:text-[#F2EFE9]">Articles</Link>
+            <Link href="/podcast" className="hover:text-[#F2EFE9]">Podcast</Link>
+            <Link href="/publishers" className="hover:text-[#F2EFE9]">Publishers</Link>
+            <Link href="/about" className="hover:text-[#F2EFE9]">About</Link>
+            <Link href="/create" className="text-[#C28E54] hover:opacity-80">Write for us</Link>
+          </div>
+        </div>
+      </div>
     </footer>
   );
 }

@@ -7,7 +7,8 @@ import { requestChanges, flagPublished, clearFlag } from "@/app/actions/review";
 import { createClient } from "@/lib/supabase/client";
 import { youtubeId } from "@/lib/youtube";
 import Markdown from "@/components/Markdown";
-import type { Post, Profile } from "@/lib/types";
+import PublishersAdminTab from "@/components/PublishersAdminTab";
+import type { Post, Profile, Publisher } from "@/lib/types";
 
 type Setting = { id: string; section_name: string; content_json: Record<string, string> };
 type ReportItem = { id: string; type: string; targetId: string; reason: string; details: string | null; status: string; created_at: string; reporter: string; target: { label: string; preview: string; href: string; exists: boolean }; targetStatus?: string };
@@ -15,21 +16,56 @@ type AdminPost = { id: string; title: string; post_type: string; status: string;
 type Feedback = { id: string; kind: string; message: string; status: string; created_at: string; profiles: { full_name: string | null } | null };
 const f = "w-full border-2 border-slate9 bg-transparent p-2";
 
-export default function AdminClient({ role, meId, isOwner, posts, settings, users, feedback, reports }: { role: string; meId: string; isOwner: boolean; posts: AdminPost[]; settings: Setting[]; users: Profile[]; feedback: Feedback[]; reports: ReportItem[] }) {
-  const [tab, setTab] = useState<"posts" | "reports" | "pages" | "users" | "feedback">("posts");
+export default function AdminClient({
+  role,
+  meId,
+  isOwner,
+  posts,
+  settings,
+  users,
+  feedback,
+  reports,
+  publishers = [],
+  publishersMigrationPending = false,
+}: {
+  role: string;
+  meId: string;
+  isOwner: boolean;
+  posts: AdminPost[];
+  settings: Setting[];
+  users: Profile[];
+  feedback: Feedback[];
+  reports: ReportItem[];
+  publishers?: Publisher[];
+  publishersMigrationPending?: boolean;
+}) {
+  const [tab, setTab] = useState<"posts" | "publishers" | "reports" | "pages" | "users" | "feedback">("posts");
   const unread = feedback.filter((x) => x.status === "new").length;
   const openReports = reports.filter((x) => x.status === "open").length;
-  const tabs = [["posts", "Posts"], ["reports", `Reports${openReports ? ` (${openReports})` : ""}`], ["pages", "Static pages"], ...(role === "admin" ? [["users", "Users"], ["feedback", `Feedback${unread ? ` (${unread})` : ""}`]] : [])] as [typeof tab, string][];
+  const tabs = [
+    ["posts", "Posts"],
+    ["publishers", `Publishers (${publishers.length})`],
+    ["reports", `Reports${openReports ? ` (${openReports})` : ""}`],
+    ["pages", "Static pages"],
+    ...(role === "admin" ? [["users", "Users"], ["feedback", `Feedback${unread ? ` (${unread})` : ""}`]] : []),
+  ] as [typeof tab, string][];
   return (
     <section className="pt-28 pr-6 pb-16">
-      <h1 className="mb-8 text-4xl font-black tracking-tight md:text-6xl">Admin</h1>
-      <div className="flex gap-2 mb-8 border-b-2 border-slate9">
+      <h1 className="mb-8 font-serif text-4xl tracking-tight md:text-6xl">Editorial Dashboard</h1>
+      <div className="mb-8 flex flex-wrap gap-2 border-b-2 border-slate9">
         {tabs.map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} aria-pressed={tab === k}
-            className={`px-5 py-2 font-black ${tab === k ? "bg-slate9 text-paper" : "hover:bg-slate3"}`}>{l}</button>
+            className={`px-4 py-2 font-mono text-xs uppercase tracking-wider ${tab === k ? "bg-slate9 text-paper" : "hover:bg-slate3"}`}>{l}</button>
         ))}
       </div>
       {tab === "posts" && <PostsTab posts={posts} />}
+      {tab === "publishers" && (
+        <PublishersAdminTab
+          publishers={publishers}
+          users={users}
+          migrationPending={publishersMigrationPending}
+        />
+      )}
       {tab === "pages" && <PagesTab settings={settings} />}
       {tab === "users" && role === "admin" && <UsersTab users={users} meId={meId} isOwner={isOwner} />}
       {tab === "feedback" && role === "admin" && <FeedbackTab items={feedback} />}

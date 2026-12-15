@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Hero from "@/components/Hero";
+import CinematicIntro from "@/components/CinematicIntro";
 import PostRow from "@/components/PostRow";
 import { getProfile } from "@/lib/supabase/server";
 import { mergeSettings, pick } from "@/lib/defaults";
@@ -31,53 +32,134 @@ export default async function Home() {
 
   return (
     <>
-      <div className="surface-dark bleed bg-slate9 text-paper">
+      <CinematicIntro />
+
+      <div className="surface-dark bleed bg-[#090A0C] text-[#F2EFE9]">
         <Hero compact line1={hero.line1} line2={hero.line2} intro={intro.text}>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link href="/articles" className="bg-gold px-6 py-3 font-black text-night hover:bg-paper">Start reading</Link>
-            <Link href="/create" className="border-2 border-paper px-6 py-3 font-black hover:bg-paper hover:text-slate9">Write for us</Link>
+          <div className="mt-9 flex flex-wrap gap-4">
+            <Link
+              href="/articles"
+              className="bg-[#F2EFE9] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#090A0C] transition-colors hover:bg-[#C28E54]"
+            >
+              Explore the Journal
+            </Link>
+            <Link
+              href="/podcast"
+              className="border border-[#F2EFE9]/30 px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-[#F2EFE9] transition-colors hover:border-[#F2EFE9] hover:bg-white/5"
+            >
+              Podcast Archive
+            </Link>
+            <Link
+              href="/create"
+              className="border border-[#C28E54]/60 px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-[#C28E54] transition-colors hover:bg-[#C28E54] hover:text-[#090A0C]"
+            >
+              Write for us
+            </Link>
           </div>
         </Hero>
       </div>
 
-      <div className="max-w-6xl gap-16 py-16 pr-6 lg:grid lg:grid-cols-[1fr_320px]">
+      {/* Editorial Publication Body — 100% Real Supabase Data (Zero Fake Articles) */}
+      <div className="max-w-6xl gap-16 py-20 pr-6 lg:grid lg:grid-cols-[1fr_320px]">
         <section>
-          <h2 className="mb-2 text-xl font-black">Latest</h2>
-          <div className="border-t border-slate3">
-            {list.map((p) => (
-              <PostRow key={p.id} post={p}
-                likes={Number(stats?.find((x) => x.post_id === p.id)?.like_count ?? 0)}
-                comments={Number(stats?.find((x) => x.post_id === p.id)?.comment_count ?? 0)}
-                liked={!!mine?.some((l) => l.post_id === p.id)} />
-            ))}
+          <div className="mb-4 flex items-baseline justify-between border-b-2 border-slate9 pb-3">
+            <h2 className="font-serif text-3xl tracking-tight">Latest Dispatches</h2>
+            <span className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-slate5">
+              {list.length} {list.length === 1 ? "Article" : "Articles"}
+            </span>
           </div>
-          {list.length === 0 && <p className="mt-6 text-xl text-slate7">Nothing published yet. Be the first to <Link href="/create" className="font-bold underline">write something</Link>.</p>}
-          {list.length > 0 && <Link href="/articles" className="mt-8 inline-block font-bold underline">See all articles</Link>}
+
+          {list.length > 0 ? (
+            <div>
+              {list.map((p) => (
+                <PostRow
+                  key={p.id}
+                  post={p}
+                  likes={Number(stats?.find((x) => x.post_id === p.id)?.like_count ?? 0)}
+                  comments={Number(stats?.find((x) => x.post_id === p.id)?.comment_count ?? 0)}
+                  liked={!!mine?.some((l) => l.post_id === p.id)}
+                />
+              ))}
+              <Link
+                href="/articles"
+                className="mt-8 inline-block font-mono text-xs uppercase tracking-[0.16em] underline underline-offset-4 hover:text-gold"
+              >
+                See all published articles →
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-6 border border-slate3 p-8 md:p-10">
+              <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-slate5">
+                Inaugural Issue · Open Call
+              </p>
+              <h3 className="mt-3 font-serif text-3xl leading-tight">
+                No articles have been published yet.
+              </h3>
+              <p className="mt-3 max-w-lg text-slate7">
+                THE TRANSCRIPT publishes only real, editor-reviewed student work from the database.
+                Submit the first research explainer, protocol, or lab note to open Volume 01.
+              </p>
+              <Link
+                href="/create"
+                className="mt-6 inline-block bg-slate9 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-paper transition-colors hover:bg-gold hover:text-night"
+              >
+                Write the first article →
+              </Link>
+            </div>
+          )}
         </section>
 
         <aside className="mt-16 space-y-12 lg:mt-0">
           {topics.length > 0 && (
             <div>
-              <h2 className="mb-3 font-black">Topics</h2>
+              <h2 className="mb-3 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-slate5">Topics</h2>
               <div className="flex flex-wrap gap-2">
-                {topics.map((t) => <Link key={t} href={`/articles?tag=${encodeURIComponent(t)}`} className="bg-slate3/50 px-3 py-1 text-sm capitalize hover:bg-slate3">{t}</Link>)}
+                {topics.map((t) => (
+                  <Link
+                    key={t}
+                    href={`/articles?tag=${encodeURIComponent(t)}`}
+                    className="border border-slate3 px-3 py-1 font-mono text-xs capitalize transition-colors hover:border-slate9"
+                  >
+                    {t}
+                  </Link>
+                ))}
               </div>
             </div>
           )}
+
           {ep && (
             <div>
-              <h2 className="mb-3 font-black">Latest episode</h2>
-              <Link href={`/podcast?ep=${ep.id}`} className="surface-dark block bg-slate9 p-5 text-paper hover:bg-slate7">
-                <span className="block text-xl font-black leading-tight">{ep.title}</span>
-                {guest && <span className="mt-1 block text-sm text-slate3">with {guest}</span>}
-                <span className="mt-4 block text-sm font-bold text-gold">Listen on the podcast page</span>
+              <h2 className="mb-3 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-slate5">
+                Latest Podcast Episode
+              </h2>
+              <Link
+                href={`/podcast?ep=${ep.id}`}
+                className="surface-dark block border border-[#24272D] bg-[#090A0C] p-6 text-[#F2EFE9] transition-colors hover:border-[#C28E54]"
+              >
+                <span className="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-[#C28E54]">
+                  Audio Archive
+                </span>
+                <span className="mt-2 block font-serif text-2xl leading-tight">{ep.title}</span>
+                {guest && <span className="mt-1.5 block text-sm text-[#9EA3AB]">with {guest}</span>}
+                <span className="mt-5 block font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[#F2EFE9] underline underline-offset-4">
+                  Open 3D Podcast Stage →
+                </span>
               </Link>
             </div>
           )}
-          <div>
-            <h2 className="mb-3 font-black">Write for NextGen Bio</h2>
-            <p className="text-slate7">Share your research, a protocol or a dataset. Editors review every post before it goes live.</p>
-            <Link href="/create" className="mt-3 inline-block font-bold underline">Start writing</Link>
+
+          <div className="border-t border-slate3 pt-6">
+            <h2 className="font-serif text-2xl">Write for THE TRANSCRIPT</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate7">
+              Share your research, a bench protocol, or a dataset. Student editors review every
+              submission before publication.
+            </p>
+            <Link
+              href="/create"
+              className="mt-4 inline-block font-mono text-xs uppercase tracking-[0.14em] underline underline-offset-4 hover:text-gold"
+            >
+              Start writing →
+            </Link>
           </div>
         </aside>
       </div>
