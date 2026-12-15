@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE TRANSCRIPT — Where Biology Meets Discovery</title>
+<meta name="description" content="An independent student-led biotechnology journal featuring The Living Science Experience, A24-style 3D Podcast Stage, and Editorial Masthead." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23090A0C'/><path d='M18 18H46M32 18V47' stroke='%23F2EFE9' stroke-width='2.6'/><path d='M20 27C26 27 26.5 33 32 33C37.5 33 38 39 44 39' stroke='%239EA3AB' stroke-width='1.8' fill='none'/><path d='M20 39C26 39 26.5 33 32 33C37.5 33 38 27 44 27' stroke='%23C28E54' stroke-width='1.8' fill='none'/><circle cx='32' cy='33' r='2.6' fill='%23F2EFE9'/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #F6F4EF;
+    --ink: #111214;
+    --muted: #4E5258;
+    --faint: #7D828A;
+    --line: #DAD6CD;
+    --copper: #C28E54;
+    --obsidian: #090A0C;
+    --bone: #F2EFE9;
+    --platinum: #9EA3AB;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "Plus Jakarta Sans", -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  html.dark {
+    --paper: #0A0B0D;
+    --ink: #F2EFE9;
+    --muted: #9EA3AB;
+    --faint: #6C717A;
+    --line: #24272D;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--sans); background: var(--paper); color: var(--ink); line-height: 1.6; overflow-x: hidden; transition: background-color 0.3s ease, color 0.3s ease; }
+  button, input, select { font-family: inherit; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; }
+  .mono { font-family: var(--mono); letter-spacing: 0.08em; }
+  .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp(1.2rem, 3vw, 2.5rem); }
+
+  /* Architectural Hairline Intro */
+  #intro {
+    position: fixed; inset: 0; z-index: 120; background: #090A0C; color: #F2EFE9;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
+  }
+  #intro.hide { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+  .hline { position: absolute; left: 0; right: 0; height: 1px; background: rgba(242,239,233,0.1); transform: scaleX(0); transform-origin: left; animation: growX 0.9s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .vline { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(242,239,233,0.1); transform: scaleY(0); transform-origin: top; animation: growY 0.9s 0.15s cubic-bezier(0.22,1,0.36,1) forwards; }
+  @keyframes growX { to { transform: scaleX(1); } }
+  @keyframes growY { to { transform: scaleY(1); } }
+
+  /* Header */
+  header.topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 60;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); display: flex; align-items: center;
+  }
+  .nav-btn { background: none; border: none; cursor: pointer; font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.65; padding: 0.35rem 0; position: relative; }
+  .nav-btn:hover, .nav-btn.active { opacity: 1; }
+  .nav-btn.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--copper); }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Living Science Fullscreen Explorer */
+  #livingModal {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: #090A0C; color: #F2EFE9; flex-direction: column;
+  }
+  #livingModal.open { display: flex; }
+
+  @keyframes swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .swap { animation: swap 0.6s cubic-bezier(0.22,1,0.36,1) both; }
+  @media (max-width: 760px) {
+    .desktop-nav { display: none !important; }
+    .living-split { grid-template-columns: 1fr !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Architectural Hairline Intro -->
+<div id="intro">
+  <div class="hline" style="top:24%"></div>
+  <div class="hline" style="bottom:24%"></div>
+  <div class="vline" style="left:14%"></div>
+  <div class="vline" style="right:14%"></div>
+  <div style="text-align:center;position:relative;z-index:2;padding:1.5rem">
+    <div style="display:inline-flex;align-items:center;gap:0.75rem">
+      <svg width="38" height="38" viewBox="0 0 44 44" fill="none">
+        <rect x="1.25" y="1.25" width="41.5" height="41.5" rx="1.5" stroke="#F2EFE9" stroke-opacity="0.24" stroke-width="1.2"/>
+        <path d="M11 12H33M22 12V33" stroke="#F2EFE9" stroke-width="2" stroke-linecap="square"/>
+        <path d="M13 19C17.5 19 18 23.5 22 23.5C26.5 23.5 27 28 31 28" stroke="#9EA3AB" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M13 28C17.5 28 18 23.5 22 23.5C26.5 23.5 27 19 31 19" stroke="#C28E54" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="22" cy="23.5" r="2.1" fill="#F2EFE9"/>
+      </svg>
+      <span class="serif" style="font-size:2rem;letter-spacing:0.06em">THE TRANSCRIPT</span>
+    </div>
+    <p class="mono" style="margin:0.85rem 0 0;font-size:0.66rem;color:#9EA3AB;letter-spacing:0.22em">5' → 3' · INDEPENDENT BIOTECHNOLOGY JOURNAL</p>
+  </div>
+  <button onclick="dismissIntro()" class="mono" style="position:absolute;bottom:1.75rem;right:1.75rem;background:none;border:1px solid rgba(242,239,233,0.22);color:#F2EFE9;padding:0.5rem 0.95rem;font-size:0.68rem;text-transform:uppercase;cursor:pointer">Skip →</button>
+</div>
+
+<!-- Top Navigation -->
+<header class="topbar">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:1rem">
+    <button onclick="showView('home')" style="background:none;border:none;display:inline-flex;align-items:center;gap:0.6rem;cursor:pointer;padding:0">
+      <svg width="26" height="26" viewBox="0 0 44 44" fill="none">
+        <rect x="1.25" y="1.25" width="41.5" height="41.5" rx="1.5" stroke="currentColor" stroke-opacity="0.26" stroke-width="1.2"/>
+        <path d="M11 12H33M22 12V33" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+        <path d="M13 19C17.5 19 18 23.5 22 23.5C26.5 23.5 27 28 31 28" stroke="#9EA3AB" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M13 28C17.5 28 18 23.5 22 23.5C26.5 23.5 27 19 31 19" stroke="#C28E54" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="22" cy="23.5" r="2.1" fill="currentColor"/>
+      </svg>
+      <span class="serif" style="font-size:1.2rem;letter-spacing:0.06em">THE TRANSCRIPT</span>
+    </button>
+
+    <nav class="desktop-nav" style="display:flex;gap:1.35rem;align-items:center">
+      <button class="nav-btn active" data-view="home" onclick="showView('home')">Home</button>
+      <button class="nav-btn" onclick="openLivingExplorer()">Living Science</button>
+      <button class="nav-btn" data-view="podcast" onclick="showView('podcast')">Podcast</button>
+      <button class="nav-btn" data-view="publishers" onclick="showView('publishers')">Publishers</button>
+      <button class="nav-btn" data-view="about" onclick="showView('about')">About</button>
+    </nav>
+
+    <div style="display:flex;gap:0.55rem;align-items:center">
+      <button onclick="toggleTheme()" id="themeBtn" class="mono" style="background:none;border:1px solid var(--line);padding:0.38rem 0.72rem;font-size:0.64rem;text-transform:uppercase;cursor:pointer">Dark</button>
+      <button onclick="showView('podcast')" class="mono" style="background:var(--ink);color:var(--paper);border:none;padding:0.42rem 0.8rem;font-size:0.64rem;text-transform:uppercase;cursor:pointer">Podcast</button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== VIEW: HOME ==================== -->
+<main id="view-home" class="view active">
+  <section style="min-height:92vh;background:#090A0C;color:#F2EFE9;padding:6.5rem 0 3.5rem;display:flex;align-items:center">
+    <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2.5rem;align-items:center">
+      <div>
+        <p class="mono" style="margin:0 0 1rem;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.2em;color:#9EA3AB">Independent Student-Led Biotechnology Journal</p>
+        <h1 class="serif" style="margin:0;font-size:clamp(3.1rem,7vw,6rem);line-height:0.94">THE TRANSCRIPT</h1>
+        <p class="serif" style="margin:0.5rem 0 0;font-size:clamp(1.6rem,2.8vw,2.5rem);font-style:italic;color:#C28E54">Where Biology Meets Discovery.</p>
+        <p style="margin:1.5rem 0 0;max-width:48ch;color:#A7ACB5;font-size:1rem;line-height:1.72">
+          An independent student-led biotechnology journal publishing molecular research, lab protocols, datasets, and conversations from the life sciences community.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.8rem;margin-top:2rem">
+          <button onclick="openLivingExplorer()" class="mono" style="background:#F2EFE9;color:#090A0C;border:none;padding:0.8rem 1.35rem;font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;cursor:pointer">Explore Living Science ↗</button>
+          <button onclick="showView('podcast')" class="mono" style="background:none;color:#F2EFE9;border:1px solid rgba(242,239,233,0.3);padding:0.8rem 1.35rem;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.14em;cursor:pointer">Podcast Archive</button>
+          <button onclick="showView('publishers')" class="mono" style="background:none;color:#C28E54;border:1px solid rgba(194,142,84,0.6);padding:0.8rem 1.35rem;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.14em;cursor:pointer">Publishers</button>
+        </div>
+      </div>
+
+      <!-- Compact Featured 3D Specimen Frame (Click to Expand) -->
+      <div>
+        <div onclick="openLivingExplorer()" style="position:relative;height:min(450px,58vh);border:1px solid rgba(242,239,233,0.12);background:radial-gradient(circle at 50% 45%,rgba(194,142,84,0.1) 0%,rgba(9,10,12,0.96) 70%);cursor:pointer;overflow:hidden">
+          <canvas id="heroSpecCanvas" style="width:100%;height:100%;display:block"></canvas>
+          <div style="pointer-events:none;position:absolute;left:1rem;top:1rem">
+            <div id="heroSpecTag" class="mono" style="font-size:0.62rem;color:#C28E54;letter-spacing:0.18em">FEATURED SPECIMEN / 01</div>
+            <div id="heroSpecName" class="serif" style="font-size:1.55rem;color:#F2EFE9">DNA Double Helix</div>
+          </div>
+          <div style="pointer-events:none;position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;justify-content:space-between;align-items:flex-end;gap:1rem">
+            <span id="heroSpecPrompt" style="font-size:0.78rem;color:#9EA3AB;max-width:26ch">Explore the molecular architecture of life.</span>
+            <span class="mono" style="border:1px solid rgba(242,239,233,0.28);background:rgba(9,10,12,0.82);padding:0.42rem 0.75rem;font-size:0.62rem;text-transform:uppercase;letter-spacing:0.14em">Click to explore ↗</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-top:0.65rem">
+          <span class="mono" style="font-size:0.6rem;color:#9EA3AB;text-transform:uppercase;letter-spacing:0.18em">The Living Science Experience</span>
+          <div id="heroSpecDots" style="display:flex;gap:0.35rem;flex-wrap:wrap"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authentic Publication Body (Zero Fake Articles) -->
+  <section style="padding:5rem 0">
+    <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:3.5rem;align-items:start">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:0.75rem;margin-bottom:1.5rem">
+          <h2 class="serif" style="margin:0;font-size:2.1rem">Latest Dispatches</h2>
+          <span class="mono" style="font-size:0.68rem;color:var(--faint)">INAUGURAL ISSUE</span>
+        </div>
+        <div style="border:1px solid var(--line);padding:2.25rem">
+          <p class="mono" style="margin:0;font-size:0.66rem;text-transform:uppercase;letter-spacing:0.18em;color:var(--faint)">Open Call for Submissions</p>
+          <h3 class="serif" style="margin:0.6rem 0 0;font-size:2rem;line-height:1.1">No articles have been published yet.</h3>
+          <p style="margin:0.75rem 0 0;color:var(--muted);max-width:46ch">
+            THE TRANSCRIPT publishes only real, peer-edited student research, protocols, and explainers. No fabricated or placeholder articles are shown here.
+          </p>
+        </div>
+      </div>
+
+      <aside style="display:grid;gap:2rem">
+        <div>
+          <div class="mono" style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.18em;color:var(--faint);margin-bottom:0.75rem">Latest Podcast Episode</div>
+          <div onclick="showView('podcast')" style="background:#090A0C;color:#F2EFE9;border:1px solid #24272D;padding:1.6rem;cursor:pointer">
+            <span class="mono" style="font-size:0.64rem;color:#C28E54;letter-spacing:0.18em">AUDIO ARCHIVE · 04 EPISODES</span>
+            <div class="serif" style="font-size:1.7rem;margin-top:0.4rem;line-height:1.1">test 3 (with Abdulrahman)</div>
+            <div class="mono" style="margin-top:1.1rem;font-size:0.68rem;text-decoration:underline;text-underline-offset:4px">Open 3D Podcast Stage →</div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:1.25rem">
+          <h3 class="serif" style="margin:0;font-size:1.65rem">The People Behind The Transcript</h3>
+          <p style="margin:0.5rem 0 0.9rem;font-size:0.92rem;color:var(--muted)">Explore our editorial leadership, scientific review board, media producers, and technology team.</p>
+          <button onclick="showView('publishers')" class="mono" style="background:none;border:none;padding:0;font-size:0.7rem;text-transform:uppercase;text-decoration:underline;cursor:pointer">View Editorial Masthead →</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== VIEW: A24-STYLE PODCAST STAGE ==================== -->
+<main id="view-podcast" class="view" style="height:100vh;padding-top:64px;overflow:hidden;position:relative;background:#0C0D10;color:#F2EFE9;transition:background-color 0.7s ease">
+  <canvas id="a24Canvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab"></canvas>
+  <button onclick="stepPod(-1)" class="mono" style="position:absolute;left:1.5rem;top:50%;transform:translateY(-50%);z-index:20;background:none;border:none;color:inherit;font-size:0.68rem;letter-spacing:0.2em;opacity:0.65;cursor:pointer">← PREV</button>
+  <button onclick="stepPod(1)" class="mono" style="position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);z-index:20;background:none;border:none;color:inherit;font-size:0.68rem;letter-spacing:0.2em;opacity:0.65;cursor:pointer">NEXT →</button>
+
+  <div style="pointer-events:none;position:relative;z-index:15;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:1.5rem clamp(1.25rem,3vw,2.5rem) 1.75rem">
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem">
+      <div style="position:relative">
+        <button onclick="toggleIndex()" class="mono" style="pointer-events:auto;background:none;border:none;color:inherit;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.18em;cursor:pointer">Index (04)</button>
+        <ul id="idxMenu" style="display:none;pointer-events:auto;position:absolute;left:0;top:1.9rem;width:290px;background:#090A0C;border:1px solid rgba(242,239,233,0.22);list-style:none;margin:0;padding:1rem;z-index:30"></ul>
+      </div>
+      <div id="podHeader" class="mono" style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.2em;opacity:0.75;text-align:center">THE TRANSCRIPT · AUDIO ARCHIVE · 01 / 04</div>
+      <div style="display:flex;justify-content:flex-end;gap:1.25rem;align-items:center">
+        <button onclick="flipDisc()" class="mono" style="pointer-events:auto;background:none;border:none;color:inherit;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.16em;cursor:pointer">Flip Disc</button>
+        <span id="podClock" class="mono" style="font-size:0.7rem;opacity:0.8">00:00 / 00:10</span>
+      </div>
+    </div>
+
+    <div id="mediaOverlay" style="display:none;pointer-events:auto;align-self:center;width:min(680px,88vw);background:#000;border:1px solid rgba(242,239,233,0.2)"></div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:end;gap:1.5rem">
+      <div id="podLeft" class="swap"></div>
+      <div style="pointer-events:auto;text-align:center">
+        <button id="playToggleBtn" onclick="togglePlayMedia()" class="mono" style="background:none;border:none;color:inherit;font-size:0.95rem;text-transform:uppercase;letter-spacing:0.26em;cursor:pointer">TAP TO PLAY</button>
+        <div class="mono" style="margin-top:0.45rem;font-size:0.62rem;letter-spacing:0.14em;opacity:0.65">DRAG, SCROLL OR ARROWS TO ORBIT · CLICK DISC TO FLIP</div>
+      </div>
+      <div id="podRight" class="mono" style="text-align:right;font-size:0.7rem;opacity:0.75"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== VIEW: PUBLISHERS ==================== -->
+<main id="view-publishers" class="view" style="padding:7rem 0 5rem">
+  <div class="container">
+    <header style="border-bottom:2px solid var(--ink);padding-bottom:2rem;margin-bottom:2.5rem">
+      <p class="mono" style="margin:0;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.2em;color:var(--faint)">Editorial Masthead · Organization &amp; Contributors</p>
+      <h1 class="serif" style="margin:0.6rem 0 0;font-size:clamp(2.5rem,5.5vw,4.8rem);line-height:0.96">THE PEOPLE BEHIND THE TRANSCRIPT</h1>
+      <p style="margin:1rem 0 0;max-width:58ch;color:var(--muted)">
+        Structured into five academic and production departments. Real profiles are managed dynamically through the Supabase-backed <code>/admin</code> Publishers dashboard—no fictional names or qualifications are fabricated.
+      </p>
+    </header>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.5rem">
+      <div style="border:1px solid var(--line);padding:1.5rem"><span class="mono" style="font-size:0.66rem;color:var(--copper)">01</span><h2 class="serif" style="margin:0.4rem 0 0.5rem;font-size:1.75rem">Editorial Leadership</h2><p style="margin:0;font-size:0.86rem;color:var(--muted)">Editor-in-Chief, Deputy Editor-in-Chief, Managing Editor</p></div>
+      <div style="border:1px solid var(--line);padding:1.5rem"><span class="mono" style="font-size:0.66rem;color:var(--copper)">02</span><h2 class="serif" style="margin:0.4rem 0 0.5rem;font-size:1.75rem">Editorial Board</h2><p style="margin:0;font-size:0.86rem;color:var(--muted)">Section Editors, Associate Editors, Scientific Editors</p></div>
+      <div style="border:1px solid var(--line);padding:1.5rem"><span class="mono" style="font-size:0.66rem;color:var(--copper)">03</span><h2 class="serif" style="margin:0.4rem 0 0.5rem;font-size:1.75rem">Scientific Review</h2><p style="margin:0;font-size:0.86rem;color:var(--muted)">Scientific Reviewers, Subject-Matter Reviewers, Research Advisors</p></div>
+      <div style="border:1px solid var(--line);padding:1.5rem"><span class="mono" style="font-size:0.66rem;color:var(--copper)">04</span><h2 class="serif" style="margin:0.4rem 0 0.5rem;font-size:1.75rem">Publication &amp; Media</h2><p style="margin:0;font-size:0.86rem;color:var(--muted)">Writers, Science Communicators, Podcast Hosts &amp; Producers</p></div>
+      <div style="border:1px solid var(--line);padding:1.5rem"><span class="mono" style="font-size:0.66rem;color:var(--copper)">05</span><h2 class="serif" style="margin:0.4rem 0 0.5rem;font-size:1.75rem">Technology</h2><p style="margin:0;font-size:0.86rem;color:var(--muted)">Web Developers, Technical &amp; Digital Experience Team</p></div>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== VIEW: ABOUT ==================== -->
+<main id="view-about" class="view" style="background:#090A0C;color:#F2EFE9;min-height:100vh;padding:7rem 0 5rem">
+  <div class="container">
+    <p class="mono" style="font-size:0.68rem;letter-spacing:0.2em;color:#C28E54;text-transform:uppercase">Editorial Charter</p>
+    <h1 class="serif" style="margin:0.5rem 0 1rem;font-size:clamp(2.8rem,6vw,5rem);line-height:0.98">About THE TRANSCRIPT</h1>
+    <p style="max-width:56ch;color:#A7ACB5;font-size:1.08rem;line-height:1.7">
+      An independent student-led biotechnology journal originating from the Ain Shams biotechnology community—combining editorial rigor, interactive 3D biological exploration, and long-form scientific audio.
+    </p>
+  </div>
+</main>
+
+<!-- ==================== FULLSCREEN LIVING SCIENCE EXPLORER ==================== -->
+<div id="livingModal" role="dialog" aria-modal="true" aria-label="The Living Science Experience">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;border-bottom:1px solid rgba(242,239,233,0.12);padding:0.85rem 1.5rem">
+    <div style="display:flex;align-items:center;gap:1rem">
+      <button onclick="closeLivingExplorer()" class="mono" style="background:none;border:1px solid rgba(242,239,233,0.25);color:#F2EFE9;padding:0.42rem 0.85rem;font-size:0.66rem;text-transform:uppercase;cursor:pointer">← Exit Explorer</button>
+      <div>
+        <div id="expTag" class="mono" style="font-size:0.58rem;color:#C28E54;letter-spacing:0.18em">THE LIVING SCIENCE EXPERIENCE · SPECIMEN 01</div>
+        <div id="expTitle" class="serif" style="font-size:1.35rem;line-height:1">DNA Double Helix</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+      <button onclick="setExpMode('guided')" id="btnGuided" class="mono" style="background:none;border:1px solid rgba(242,239,233,0.2);color:#F2EFE9;padding:0.4rem 0.75rem;font-size:0.64rem;text-transform:uppercase;cursor:pointer">Guided Tour</button>
+      <button onclick="setExpMode('quiz')" id="btnQuiz" class="mono" style="background:none;border:1px solid rgba(242,239,233,0.2);color:#F2EFE9;padding:0.4rem 0.75rem;font-size:0.64rem;text-transform:uppercase;cursor:pointer">Learning Mode</button>
+      <button onclick="setExpMode('compare')" id="btnCompare" class="mono" style="background:none;border:1px solid rgba(242,239,233,0.2);color:#F2EFE9;padding:0.4rem 0.75rem;font-size:0.64rem;text-transform:uppercase;cursor:pointer">Compare</button>
+    </div>
+  </div>
+
+  <div class="living-split" style="display:grid;grid-template-columns:1.45fr 1fr;flex:1;min-height:0">
+    <div style="position:relative;background:radial-gradient(circle at 48% 45%,#151820 0%,#090A0C 72%);min-height:300px">
+      <canvas id="expCanvas" style="width:100%;height:100%;display:block;cursor:grab"></canvas>
+      <div id="expDock" style="position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;flex-wrap:wrap;gap:0.4rem"></div>
+    </div>
+    <aside id="expPanel" style="overflow-y:auto;border-left:1px solid rgba(242,239,233,0.12);background:#0D0F13;padding:1.5rem"></aside>
+  </div>
+</div>
+
+<script>
+function dismissIntro() { document.getElementById("intro").classList.add("hide"); }
+setTimeout(dismissIntro, 2000);
+function toggleTheme() {
+  const d = document.documentElement.classList.toggle("dark");
+  document.getElementById("themeBtn").textContent = d ? "Light" : "Dark";
+}
+
+let activeView = "home";
+function showView(v) {
+  activeView = v;
+  document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+  document.getElementById("view-" + v).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  window.scrollTo({ top: 0 });
+}
+
+/* ============================================================
+   THE LIVING SCIENCE EXPERIENCE — ALL 8 SPECIMENS
+   ============================================================ */
+const SPECIMENS = [
+  { id: "dna", num: "01", name: "DNA Double Helix", sci: "Deoxyribonucleic Acid (Canonical B-DNA)", cat: "Molecular Genetics", prompt: "Explore the molecular architecture of life.", overview: "Two antiparallel polynucleotide strands wind around a shared helical axis (~10.5 bp/turn, 140° asymmetric grooves), protecting genetic sequence information inside a hydrophilic backbone.", hotspots: [
+    { name: "Sugar-Phosphate Backbone", desc: "Alternating deoxyribose sugars linked by 3'→5' phosphodiester bonds forming the outer helical rails." },
+    { name: "Complementary Base Pairs", desc: "Adenine pairs with Thymine (2 H-bonds) and Guanine with Cytosine (3 H-bonds), maintaining a constant ~2 nm diameter." },
+    { name: "Major & Minor Grooves", desc: "Asymmetric glycosidic angles expose chemical edges where transcription factors and CRISPR complexes read sequence." }
+  ], quiz: { q: "How many hydrogen bonds stabilize a canonical G–C base pair vs. A–T?", opts: ["G–C has 3 H-bonds; A–T has 2 H-bonds", "G–C has 2 H-bonds; A–T has 3 H-bonds"], ans: 0, exp: "Three hydrogen bonds make GC-rich DNA regions thermally more stable than AT-rich regions." }, compare: [["Sugar", "2'-Deoxyribose (DNA)", "Ribose (RNA)"], ["Base", "Thymine (T)", "Uracil (U)"], ["Structure", "Double helix", "Single strand + folds"]] },
+  { id: "protein", num: "02", name: "Protein Structure", sci: "Polypeptide Fold (Alpha/Beta Domain)", cat: "Structural Biology", prompt: "Discover how amino acid chains fold into molecular machines.", overview: "Linear amino acid polymers fold into alpha helices, beta sheets, and catalytic active sites that execute biochemical reactions.", hotspots: [
+    { name: "Alpha Helix", desc: "Right-handed coil stabilized by intra-chain i to i+4 backbone hydrogen bonds." },
+    { name: "Beta-Pleated Sheet", desc: "Extended strands aligned via inter-strand hydrogen bonds forming rigid hydrophobic cores." },
+    { name: "Catalytic Active Site", desc: "3D cleft bringing distant residues together to bind substrates and stabilize transition states." }
+  ], quiz: { q: "What primarily stabilizes alpha helices and beta sheets?", opts: ["Backbone C=O to N–H hydrogen bonds", "Exclusively disulfide bonds"], ans: 0, exp: "Regular backbone hydrogen-bond geometry defines both canonical secondary structures." }, compare: [["Geometry", "Right-handed spiral", "Pleated extended sheet"], ["H-Bonds", "Local (i to i+4)", "Inter-strand"]] },
+  { id: "cell", num: "03", name: "Eukaryotic Cell", sci: "Compartmentalized Cellular Architecture", cat: "Cellular Biology", prompt: "Step inside membrane-bound eukaryotic machinery.", overview: "Eukaryotic cells partition transcription, secretion, and energy metabolism into specialized organelles.", hotspots: [
+    { name: "Plasma Membrane", desc: "Selectively permeable phospholipid bilayer regulating transport and signaling." },
+    { name: "Nucleus & Nucleolus", desc: "Double-membrane envelope housing chromosomal DNA and ribosomal subunit assembly." },
+    { name: "ER & Golgi Apparatus", desc: "Endomembrane cisternae folding, glycosylating, and sorting secreted proteins." }
+  ], quiz: { q: "Which organelle modifies and sorts proteins arriving from the ER?", opts: ["Golgi apparatus", "Lysosome"], ans: 0, exp: "The Golgi apparatus processes vesicles from the ER and dispatches sorted cargo." }, compare: [["Genome", "Membrane-bound nucleus", "Cytoplasmic nucleoid"], ["Diameter", "10–100 µm", "0.5–5 µm"]] },
+  { id: "neuron", num: "04", name: "Neuron", sci: "Multipolar Excitable Neural Cell", cat: "Neurobiology", prompt: "Trace bioelectrical signaling across synaptic architecture.", overview: "Neurons integrate dendritic inputs, fire saltatory action potentials along myelinated axons, and release neurotransmitters at synapses.", hotspots: [
+    { name: "Dendrites & Soma", desc: "Branched dendritic spines integrating excitatory and inhibitory postsynaptic potentials." },
+    { name: "Myelin & Nodes of Ranvier", desc: "Insulating wraps separating Na+-channel-rich nodes for rapid saltatory conduction." },
+    { name: "Axon Terminals & Synapse", desc: "Calcium-triggered vesicle fusion releasing neurotransmitters across the synaptic cleft." }
+  ], quiz: { q: "What enables rapid saltatory conduction along myelinated axons?", opts: ["Myelin insulation with clustered Na+ channels at Nodes of Ranvier", "Passive diffusion inside myelin"], ans: 0, exp: "Action potentials jump rapidly from node to node, boosting speed up to 100×." }, compare: [["Role", "Electrical signaling", "Myelination & support (Glia)"], ["Spikes", "All-or-none action potentials", "Non-spiking"]] },
+  { id: "mitochondrion", num: "05", name: "Mitochondrion", sci: "Bioenergetic Double-Membrane Organelle", cat: "Bioenergetics", prompt: "Examine oxidative phosphorylation and ATP synthesis.", overview: "Endosymbiotic organelles driving cellular respiration through inner cristae folds, electron transport, and rotary ATP synthase.", hotspots: [
+    { name: "Inner Membrane & Cristae", desc: "Folded impermeable membrane trapping the proton-motive force." },
+    { name: "ATP Synthase", desc: "Rotary F0F1 molecular turbine converting proton flow into ATP." },
+    { name: "Mitochondrial DNA", desc: "Circular matrix genome encoding core respiratory subunits." }
+  ], quiz: { q: "What drives the rotation of ATP synthase?", opts: ["Electrochemical proton gradient across the inner membrane", "Direct glucose breakdown"], ans: 0, exp: "Protons flowing back into the matrix mechanically turn the F0F1 rotor." } },
+  { id: "ribosome", num: "06", name: "Ribosome", sci: "Ribonucleoprotein Translation Complex", cat: "Molecular Genetics", prompt: "Watch genetic codons become growing polypeptide chains.", overview: "A catalytic ribozyme that decodes mRNA triplets using tRNAs across A, P, and E sites to synthesize proteins.", hotspots: [
+    { name: "Large & Small Subunits", desc: "Small subunit decodes mRNA; large subunit catalyzes peptide bond formation." },
+    { name: "mRNA & A/P/E Sites", desc: "Steps mRNA three nucleotides at a time to preserve the reading frame." }
+  ], quiz: { q: "Which molecule catalyzes peptide bond formation inside the ribosome?", opts: ["Ribosomal RNA (rRNA)", "mRNA directly"], ans: 0, exp: "The peptidyl transferase center is composed of rRNA, making the ribosome a ribozyme." } },
+  { id: "virus", num: "07", name: "Enveloped Virus", sci: "Spike-Bearing Enveloped RNA Virion", cat: "Virology", prompt: "Inspect viral capsid geometry and host entry proteins.", overview: "Models an enveloped spike-bearing RNA virus (note: envelopes and trimeric spikes are specific to certain families, not all viruses).", hotspots: [
+    { name: "Surface Spike Glycoproteins", desc: "Trimeric proteins mediating host receptor binding and membrane fusion." },
+    { name: "Capsid & Viral Genome", desc: "Geometric protein shell protecting viral nucleic acid between hosts." }
+  ], quiz: { q: "Do all viruses possess a lipid envelope?", opts: ["No — many are non-enveloped naked capsids", "Yes — every virus has an envelope"], ans: 0, exp: "Adenoviruses and most bacteriophages are durable non-enveloped protein capsids." } },
+  { id: "chloroplast", num: "08", name: "Chloroplast", sci: "Photosynthetic Plastid Organelle", cat: "Bioenergetics", prompt: "Explore light harvesting, thylakoid grana, and carbon fixation.", overview: "Captures solar photons across stacked thylakoid grana to power ATP/NADPH generation and Calvin-cycle carbon fixation.", hotspots: [
+    { name: "Thylakoids & Grana", desc: "Stacked chlorophyll-rich membranes housing Photosystems I & II." },
+    { name: "Stroma & Calvin Cycle", desc: "Enzyme matrix where RuBisCO fixes atmospheric CO2 into sugars." }
+  ], quiz: { q: "Where do the light-dependent reactions occur?", opts: ["Across thylakoid membranes in grana", "On the outer plant cell wall"], ans: 0, exp: "Photosystems and chlorophyll reside in thylakoid membranes; the Calvin cycle runs in the stroma." } }
+];
+
+let specIdx = 0, expOpen = false, expMode = "free", activeHot = 0, quizPick = null;
+let dragRotX = 0, dragRotY = 0, expZoom = 1, isDragExp = false, lastX = 0, lastY = 0;
+
+function selectSpecimen(i) {
+  specIdx = i; activeHot = 0; quizPick = null;
+  if (expMode === "compare" && !SPECIMENS[specIdx].compare) expMode = "free";
+  const s = SPECIMENS[specIdx];
+  document.getElementById("heroSpecTag").textContent = `FEATURED SPECIMEN / ${s.num}`;
+  document.getElementById("heroSpecName").textContent = s.name;
+  document.getElementById("heroSpecPrompt").textContent = s.prompt;
+  renderHeroDots();
+  if (expOpen) renderExpPanel();
+}
+
+function renderHeroDots() {
+  document.getElementById("heroSpecDots").innerHTML = SPECIMENS.map((s, i) => `
+    <button onclick="selectSpecimen(${i})" class="mono" style="background:${i===specIdx?'rgba(194,142,84,0.2)':'none'};border:1px solid ${i===specIdx?'#C28E54':'rgba(242,239,233,0.18)'};color:${i===specIdx?'#F2EFE9':'#9EA3AB'};padding:0.2rem 0.48rem;font-size:0.6rem;cursor:pointer">${s.num}</button>
+  `).join("");
+}
+
+function openLivingExplorer() {
+  expOpen = true; expMode = "free"; activeHot = 0; quizPick = null; expZoom = 1;
+  document.getElementById("livingModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  renderExpPanel();
+}
+function closeLivingExplorer() {
+  expOpen = false;
+  document.getElementById("livingModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+function setExpMode(m) { expMode = m; quizPick = null; renderExpPanel(); }
+
+function renderExpPanel() {
+  const s = SPECIMENS[specIdx];
+  document.getElementById("expTag").textContent = `THE LIVING SCIENCE EXPERIENCE · SPECIMEN ${s.num}`;
+  document.getElementById("expTitle").textContent = s.name;
+  document.getElementById("btnCompare").style.display = s.compare ? "inline-block" : "none";
+  document.getElementById("expDock").innerHTML = SPECIMENS.map((x, i) => `
+    <button onclick="selectSpecimen(${i})" class="mono" style="background:${i===specIdx?'rgba(194,142,84,0.25)':'rgba(9,10,12,0.78)'};border:1px solid ${i===specIdx?'#C28E54':'rgba(242,239,233,0.18)'};color:#F2EFE9;padding:0.32rem 0.6rem;font-size:0.6rem;cursor:pointer">${x.num} · ${x.name}</button>
+  `).join("");
+
+  let modeHtml = "";
+  if (expMode === "guided") {
+    const h = s.hotspots[activeHot];
+    modeHtml = `<div style="margin-top:1.1rem;border:1px solid rgba(194,142,84,0.6);background:rgba(194,142,84,0.1);padding:1rem">
+      <div class="mono" style="font-size:0.62rem;color:#C28E54">GUIDED TOUR · STEP ${activeHot+1} OF ${s.hotspots.length}</div>
+      <div class="serif" style="font-size:1.35rem;margin-top:0.3rem">${h.name}</div>
+      <p style="font-size:0.84rem;color:#D2D6DC;margin:0.4rem 0 0.75rem">${h.desc}</p>
+      <button onclick="activeHot=(activeHot+1)%SPECIMENS[specIdx].hotspots.length;renderExpPanel()" class="mono" style="background:#C28E54;color:#090A0C;border:none;padding:0.4rem 0.75rem;font-size:0.62rem;font-weight:600;cursor:pointer">Next Component →</button>
+    </div>`;
+  } else if (expMode === "quiz") {
+    modeHtml = `<div style="margin-top:1.1rem;border:1px solid rgba(242,239,233,0.16);background:#090A0C;padding:1rem">
+      <div class="mono" style="font-size:0.62rem;color:#C28E54">LEARNING MODE</div>
+      <div class="serif" style="font-size:1.3rem;margin:0.35rem 0 0.7rem">${s.quiz.q}</div>
+      ${s.quiz.opts.map((o, idx) => `<button onclick="quizPick=${idx};renderExpPanel()" style="display:block;width:100%;text-align:left;margin-bottom:0.45rem;padding:0.55rem 0.75rem;background:${quizPick===null?'transparent':idx===s.quiz.ans?'rgba(74,222,128,0.15)':quizPick===idx?'rgba(248,113,113,0.15)':'transparent'};border:1px solid ${quizPick===null?'rgba(242,239,233,0.2)':idx===s.quiz.ans?'#4ade80':quizPick===idx?'#f87171':'rgba(242,239,233,0.1)'};color:#F2EFE9;font-size:0.82rem;cursor:pointer">${o}</button>`).join("")}
+      ${quizPick !== null ? `<p style="font-size:0.8rem;color:#D2D6DC;margin:0.6rem 0 0">${s.quiz.exp}</p>` : ""}
+    </div>`;
+  } else if (expMode === "compare" && s.compare) {
+    modeHtml = `<div style="margin-top:1.1rem;border:1px solid rgba(242,239,233,0.16);background:#090A0C;padding:1rem">
+      <div class="mono" style="font-size:0.62rem;color:#C28E54;margin-bottom:0.6rem">COMPARE MODE</div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.8rem">${s.compare.map(r => `<tr style="border-bottom:1px solid rgba(242,239,233,0.1)"><td style="padding:0.45rem 0.3rem;color:#F2EFE9">${r[0]}</td><td style="padding:0.45rem 0.3rem;color:#9EA3AB">${r[1]}</td><td style="padding:0.45rem 0.3rem;color:#C28E54">${r[2]}</td></tr>`).join("")}</table>
+    </div>`;
+  }
+
+  const h = s.hotspots[activeHot];
+  document.getElementById("expPanel").innerHTML = `
+    <div class="mono" style="font-size:0.62rem;color:#C28E54">${s.cat.toUpperCase()} · SPECIMEN ${s.num}</div>
+    <h2 class="serif" style="margin:0.25rem 0 0;font-size:2.1rem;line-height:1.05">${s.name}</h2>
+    <div class="mono" style="font-size:0.7rem;color:#9EA3AB;font-style:italic;margin-top:0.25rem">${s.sci}</div>
+    ${modeHtml}
+    <div style="margin-top:1.35rem;padding-top:1rem;border-top:1px solid rgba(242,239,233,0.12)">
+      <div class="mono" style="font-size:0.62rem;color:#9EA3AB;margin-bottom:0.55rem">INTERACTIVE STRUCTURAL COMPONENTS</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem">
+        ${s.hotspots.map((x, i) => `<button onclick="activeHot=${i};renderExpPanel()" class="mono" style="background:${i===activeHot?'#C28E54':'transparent'};color:${i===activeHot?'#090A0C':'#D2D6DC'};border:1px solid ${i===activeHot?'#C28E54':'rgba(242,239,233,0.2)'};padding:0.32rem 0.6rem;font-size:0.62rem;cursor:pointer">0${i+1} ${x.name}</button>`).join("")}
+      </div>
+      <div style="margin-top:0.9rem;border-left:2px solid #C28E54;padding-left:0.85rem">
+        <div class="serif" style="font-size:1.3rem">${h.name}</div>
+        <p style="margin:0.35rem 0 0;font-size:0.86rem;color:#D2D6DC;line-height:1.65">${h.desc}</p>
+      </div>
+    </div>
+    <div style="margin-top:1.35rem;padding-top:1rem;border-top:1px solid rgba(242,239,233,0.12)">
+      <div class="mono" style="font-size:0.62rem;color:#9EA3AB">OVERVIEW</div>
+      <p style="margin:0.4rem 0 0;font-size:0.86rem;color:#B8BDC5;line-height:1.68">${s.overview}</p>
+    </div>
+  `;
+}
+
+// Drag & zoom on Explorer Canvas
+const expCanvas = document.getElementById("expCanvas");
+expCanvas.addEventListener("pointerdown", e => { isDragExp = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener("pointermove", e => {
+  if (!isDragExp) return;
+  dragRotY += (e.clientX - lastX) * 0.01;
+  dragRotX += (e.clientY - lastY) * 0.008;
+  lastX = e.clientX; lastY = e.clientY;
+}, { passive: true });
+window.addEventListener("pointerup", () => { isDragExp = false; });
+expCanvas.addEventListener("wheel", e => {
+  if (!expOpen) return;
+  e.preventDefault();
+  expZoom = Math.max(0.65, Math.min(1.8, expZoom - e.deltaY * 0.0008));
+}, { passive: false });
+
+// Architectural Cryo-EM 3D Renderer (shared by Hero & Explorer)
+const CLOUD = [];
+const GROOVE = (140 * Math.PI) / 180;
+for (let i = 0; i < 950; i++) {
+  CLOUD.push({ t: Math.random(), st: Math.random() > 0.5 ? 0 : GROOVE, jr: (Math.random()-0.5)*0.4, ja: (Math.random()-0.5)*0.32, col: Math.random()<0.15?"#C28E54":Math.random()<0.55?"#F2EFE9":"#7E848E", sz: 0.75 + Math.random()*1.1 });
+}
+
+function drawSpecimen(canvas, now, zoomScale, extraRotY) {
+  const ctx = canvas.getContext("2d");
+  const r = canvas.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.floor(r.width * dpr)) { canvas.width = Math.floor(r.width * dpr); canvas.height = Math.floor(r.height * dpr); }
+  ctx.save(); ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, r.width, r.height);
+  const cx = r.width / 2, cy = r.height / 2;
+  const rot = now * 0.00055 + extraRotY;
+  const id = SPECIMENS[specIdx].id;
+
+  if (id === "dna" || id === "protein") {
+    const hSpan = r.height * 0.78 * zoomScale;
+    const rad = Math.min(r.width * 0.24, 115) * zoomScale;
+    const turns = id === "dna" ? 2.7 : 3.4;
+    for (let i = 0; i < CLOUD.length; i++) {
+      const p = CLOUD[i];
+      const a = rot + p.t * Math.PI * 2 * turns + p.st + p.ja;
+      const rr = rad * (1 + p.jr);
+      const x = Math.cos(a) * rr, z = Math.sin(a) * rr, y = (p.t - 0.5) * hSpan;
+      const persp = 1 + z / 440;
+      ctx.globalAlpha = Math.max(0.12, Math.min(0.82, 0.4 + (z / rad) * 0.35));
+      ctx.fillStyle = p.col;
+      ctx.fillRect(cx + x * persp, cy + y, p.sz * persp, p.sz * persp);
+    }
+    ctx.globalAlpha = 1;
+    for (let i = 1; i < 32; i++) {
+      const t = i / 32, a = rot + t * Math.PI * 2 * turns, y = (t - 0.5) * hSpan;
+      const x1 = Math.cos(a) * rad, z1 = Math.sin(a) * rad;
+      const x2 = Math.cos(a + GROOVE) * rad, z2 = Math.sin(a + GROOVE) * rad;
+      ctx.strokeStyle = i % 5 === 0 ? "rgba(194,142,84,0.5)" : "rgba(200,208,216,0.22)";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath(); ctx.moveTo(cx + x1*(1+z1/440), cy + y); ctx.lineTo(cx + x2*(1+z2/440), cy + y); ctx.stroke();
+    }
+    [0, GROOVE].forEach((off, idx) => {
+      ctx.strokeStyle = idx === 0 ? "rgba(242,239,233,0.8)" : "rgba(142,148,158,0.6)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let s = 0; s <= 80; s++) {
+        const t = s / 80, a = rot + t * Math.PI * 2 * turns + off;
+        const x = Math.cos(a) * rad, z = Math.sin(a) * rad, y = (t - 0.5) * hSpan;
+        const px = cx + x * (1 + z / 440), py = cy + y;
+        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    });
+  } else {
+    // Architectural wireframe + cryo-EM orbital geometry for Cell, Neuron, Mitochondrion, Ribosome, Virus, Chloroplast
+    const rad = Math.min(r.width, r.height) * 0.28 * zoomScale;
+    ctx.strokeStyle = "rgba(242,239,233,0.28)";
+    ctx.lineWidth = 1.2;
+    for (let k = 0; k < 6; k++) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rad, rad * Math.abs(Math.cos(rot + k * 0.52)), k * 0.35, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#C28E54";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rad * 0.52, rad * 0.52 * Math.abs(Math.sin(rot * 1.2)), rot * 0.5, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 420; i++) {
+      const p = CLOUD[i];
+      const a = rot * 0.9 + p.t * Math.PI * 2 * 5;
+      const phi = (p.jr * 3.8);
+      const x = Math.cos(a) * Math.cos(phi) * rad;
+      const y = Math.sin(phi) * rad * (id === "mitochondrion" || id === "chloroplast" ? 0.62 : 1);
+      const z = Math.sin(a) * Math.cos(phi) * rad;
+      ctx.globalAlpha = 0.25 + ((z / rad) + 1) * 0.32;
+      ctx.fillStyle = p.col;
+      ctx.fillRect(cx + x, cy + y, p.sz * 1.2, p.sz * 1.2);
+    }
+  }
+  ctx.restore();
+}
+
+function tickSpecimens(now) {
+  if (!expOpen && activeView === "home") drawSpecimen(document.getElementById("heroSpecCanvas"), now, 1, 0);
+  if (expOpen) drawSpecimen(expCanvas, now, expZoom, dragRotY);
+  requestAnimationFrame(tickSpecimens);
+}
+
+/* ============================================================
+   A24-STYLE PODCAST STAGE
+   ============================================================ */
+const EPISODES = [
+  { id: "46933935-f110-44e5-a7b6-c4198374d1a4", title: "test 3", guest: "Abdulrahman", date: "30 October 2026", topic: "DNA", dur: "00:10", bg: "#121317", type: "video", url: "https://ejkudrjlsodzdyqjvamm.supabase.co/storage/v1/object/public/audio/8cf379c9-6db6-45bf-81c5-a83c56e73386/4983a1ad-8815-4890-b8bd-b2aed4e42853.mp4" },
+  { id: "99ad8b89-a68b-4e37-be2b-1bc010c0286e", title: "Test", guest: "Abdulrahman", date: "1 November 2026", topic: "General", dur: "YouTube", bg: "#171412", type: "youtube", url: "https://www.youtube.com/embed/j1pKDa1sHqI?rel=0&autoplay=1" },
+  { id: "65e2c4bb-a24b-40ce-9e88-397dca3870ef", title: "Podcast", guest: "Hany", date: "1 November 2026", topic: "General", dur: "YouTube", bg: "#0E1114", type: "youtube", url: "https://www.youtube.com/embed/hLSo7gpQMjY?rel=0&autoplay=1" },
+  { id: "52ada76e-368e-4877-9e28-f2284696af28", title: "Podcast 1", guest: "Abdulrahman", date: "1 November 2026", topic: "General", dur: "YouTube", bg: "#141215", type: "youtube", url: "https://www.youtube.com/embed/XJIKMZpzYeM?rel=0&autoplay=1" }
+];
+let podIdx = 0, podOrbit = 0, flipped = false, flipAnim = 0, playing = false;
+
+function updatePodUI() {
+  const ep = EPISODES[podIdx];
+  document.getElementById("view-podcast").style.backgroundColor = ep.bg;
+  document.getElementById("podHeader").textContent = `THE TRANSCRIPT · AUDIO ARCHIVE · 0${podIdx + 1} / 0${EPISODES.length}`;
+  document.getElementById("podClock").textContent = `00:00 / ${ep.dur}`;
+  document.getElementById("podLeft").innerHTML = `
+    <h2 class="serif" style="margin:0;font-size:clamp(2rem,4vw,3.4rem);line-height:1">${ep.title}</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,auto);gap:1.5rem;margin-top:0.9rem;justify-content:start">
+      <div><div class="mono" style="font-size:0.6rem;opacity:0.6">GUEST</div><div style="font-size:0.88rem;margin-top:0.2rem">${ep.guest}</div></div>
+      <div><div class="mono" style="font-size:0.6rem;opacity:0.6">DATE</div><div style="font-size:0.88rem;margin-top:0.2rem">${ep.date}</div></div>
+      <div><div class="mono" style="font-size:0.6rem;opacity:0.6">TOPIC</div><div style="font-size:0.88rem;margin-top:0.2rem">${ep.topic}</div></div>
+    </div>`;
+  document.getElementById("podRight").textContent = ep.type === "video" ? "SUPABASE NATIVE STREAM" : "YOUTUBE ARCHIVE STREAM";
+  document.getElementById("idxMenu").innerHTML = EPISODES.map((e, i) => `
+    <li style="margin-bottom:0.65rem"><button onclick="podIdx=${i};flipped=false;stopMedia();updatePodUI();toggleIndex()" style="background:none;border:none;color:#F2EFE9;text-align:left;cursor:pointer;opacity:${i===podIdx?1:0.65}"><div class="serif" style="font-size:1.2rem">${e.title}</div><div class="mono" style="font-size:0.62rem;color:#9EA3AB">${e.date} · ${e.guest}</div></button></li>
+  `).join("");
+}
+function stepPod(d) { podIdx = (podIdx + d + EPISODES.length) % EPISODES.length; flipped = false; stopMedia(); updatePodUI(); }
+function flipDisc() { flipped = !flipped; }
+function toggleIndex() { const el = document.getElementById("idxMenu"); el.style.display = el.style.display === "none" ? "block" : "none"; }
+function stopMedia() { playing = false; document.getElementById("mediaOverlay").style.display = "none"; document.getElementById("mediaOverlay").innerHTML = ""; document.getElementById("playToggleBtn").textContent = "TAP TO PLAY"; }
+function togglePlayMedia() {
+  if (playing) { stopMedia(); return; }
+  playing = true;
+  const ep = EPISODES[podIdx], box = document.getElementById("mediaOverlay");
+  box.style.display = "block";
+  box.innerHTML = ep.type === "video"
+    ? `<video controls autoplay playsinline src="${ep.url}" style="width:100%;max-height:46vh;display:block"></video>`
+    : `<div style="position:relative;padding-top:56.25%"><iframe src="${ep.url}" allow="autoplay; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`;
+  document.getElementById("playToggleBtn").textContent = "CLOSE PLAYER";
+}
+
+const a24C = document.getElementById("a24Canvas"), actx = a24C.getContext("2d");
+let podDragX = null;
+a24C.addEventListener("pointerdown", e => { podDragX = e.clientX; });
+a24C.addEventListener("pointerup", e => {
+  if (podDragX === null) return;
+  const dx = podDragX - e.clientX; podDragX = null;
+  if (Math.abs(dx) > 45) stepPod(dx > 0 ? 1 : -1);
+  else if (!playing) flipDisc();
+});
+window.addEventListener("wheel", e => { if (activeView === "podcast" && !playing && Math.abs(e.deltaY) > 25) stepPod(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape" && expOpen) closeLivingExplorer();
+  if (activeView !== "podcast") return;
+  if (e.key === "ArrowRight") stepPod(1);
+  if (e.key === "ArrowLeft") stepPod(-1);
+  if (e.key === " ") { e.preventDefault(); flipDisc(); }
+});
+
+function drawA24Stage() {
+  if (activeView === "podcast") {
+    const r = a24C.getBoundingClientRect();
+    if (r.width > 0) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (a24C.width !== Math.floor(r.width * dpr)) { a24C.width = Math.floor(r.width * dpr); a24C.height = Math.floor(r.height * dpr); }
+      actx.save(); actx.scale(dpr, dpr); actx.clearRect(0, 0, r.width, r.height);
+      if (!playing) {
+        podOrbit += (podIdx - podOrbit) * 0.09;
+        flipAnim += ((flipped ? 1 : 0) - flipAnim) * 0.1;
+        const cx = r.width / 2, cy = r.height / 2 - 12;
+        const orbitR = Math.min(r.width * 0.32, 340);
+        const order = EPISODES.map((ep, i) => {
+          const a = ((i - podOrbit) / EPISODES.length) * Math.PI * 2;
+          return { ep, i, x: cx + Math.sin(a) * orbitR, z: Math.cos(a) };
+        }).sort((a, b) => a.z - b.z);
+        order.forEach(({ ep, i, x, z }) => {
+          const active = i === podIdx;
+          const rad = Math.min(r.width * 0.15, 138) * (0.64 + ((z + 1) / 2) * 0.44);
+          const flipScale = active ? Math.cos(flipAnim * Math.PI) : 1;
+          actx.save(); actx.translate(x, cy); actx.scale(Math.max(0.06, Math.abs(flipScale)), 1);
+          actx.globalAlpha = 0.28 + ((z + 1) / 2) * 0.72;
+          const g = actx.createRadialGradient(-rad*0.3, -rad*0.3, rad*0.1, 0, 0, rad);
+          g.addColorStop(0, active ? "#27292F" : "#181A1F"); g.addColorStop(1, "#08090B");
+          actx.fillStyle = g; actx.beginPath(); actx.arc(0, 0, rad, 0, Math.PI * 2); actx.fill();
+          actx.strokeStyle = "rgba(242,239,233,0.07)"; actx.lineWidth = 1;
+          for (let gr = rad * 0.32; gr < rad * 0.94; gr += 7) { actx.beginPath(); actx.arc(0, 0, gr, 0, Math.PI * 2); actx.stroke(); }
+          actx.strokeStyle = active ? "rgba(194,142,84,0.68)" : "rgba(242,239,233,0.16)";
+          actx.lineWidth = active ? 2 : 1; actx.beginPath(); actx.arc(0, 0, rad, 0, Math.PI * 2); actx.stroke();
+          actx.fillStyle = "#090A0C"; actx.beginPath(); actx.arc(0, 0, rad * 0.28, 0, Math.PI * 2); actx.fill();
+          actx.strokeStyle = "#C28E54"; actx.lineWidth = 1.2; actx.beginPath(); actx.arc(0, 0, rad * 0.28, 0, Math.PI * 2); actx.stroke();
+          actx.textAlign = "center";
+          if (active && flipScale < 0) {
+            actx.font = "500 11px 'IBM Plex Mono', monospace"; actx.fillStyle = "#C28E54"; actx.fillText(`WITH ${ep.guest.toUpperCase()}`, 0, -rad*0.45);
+            actx.font = "400 22px 'Instrument Serif', Georgia, serif"; actx.fillStyle = "#F2EFE9"; actx.fillText(ep.title, 0, rad*0.55);
+          } else {
+            actx.font = "500 12px 'IBM Plex Mono', monospace"; actx.fillStyle = "#F2EFE9"; actx.fillText(`EP 0${i + 1}`, 0, 4);
+          }
+          actx.restore();
+        });
+      }
+      actx.restore();
+    }
+  }
+  requestAnimationFrame(drawA24Stage);
+}
+
+renderHeroDots();
+updatePodUI();
+requestAnimationFrame(tickSpecimens);
+requestAnimationFrame(drawA24Stage);
+</script>
+</body>
+</html>
