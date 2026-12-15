@@ -1,24 +1,27 @@
 "use client";
 
 import { useRef } from "react";
-import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import LivingScienceExperience from "./living-science/LivingScienceExperience";
+import type { SpecimenId } from "@/lib/specimens";
 
 gsap.registerPlugin(useGSAP);
-
-const MolecularDnaHero = dynamic(() => import("./MolecularDnaHero"), { ssr: false });
 
 export default function Hero({
   line1,
   line2,
   intro,
+  featuredSpecimenId = "dna",
+  livingTagline,
   compact = false,
   children,
 }: {
   line1: string;
   line2: string;
   intro: string;
+  featuredSpecimenId?: SpecimenId;
+  livingTagline?: string;
   compact?: boolean;
   children?: React.ReactNode;
 }) {
@@ -44,7 +47,7 @@ export default function Hero({
         compact ? "pb-16 pr-6 pt-28 md:pb-24 md:pt-32" : "flex min-h-[92vh] flex-col justify-center pb-14 pr-6 pt-28"
       }`}
     >
-      <div className="grid max-w-6xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="grid max-w-6xl items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
         <div>
           <p className="fade mb-5 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#9EA3AB]">
             Independent Student-Led Biotechnology Journal
@@ -63,11 +66,12 @@ export default function Hero({
           <div className="fade">{children}</div>
         </div>
 
-        <div className="relative h-[380px] md:h-[500px]">
-          <MolecularDnaHero />
-          <span className="pointer-events-none absolute bottom-1 right-1 font-mono text-[0.62rem] uppercase tracking-[0.18em] text-[#9EA3AB]/60">
-            5&apos; → 3&apos; · B-DNA · 10.5 BP/TURN
-          </span>
+        {/* THE LIVING SCIENCE EXPERIENCE — Interactive Featured 3D Specimen */}
+        <div className="fade">
+          <LivingScienceExperience
+            initialSpecimenId={featuredSpecimenId}
+            customTagline={livingTagline}
+          />
         </div>
       </div>
     </section>

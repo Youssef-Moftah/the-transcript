@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { youtubeId } from "@/lib/youtube";
 import Markdown from "@/components/Markdown";
 import PublishersAdminTab from "@/components/PublishersAdminTab";
+import LivingScienceAdminTab from "@/components/LivingScienceAdminTab";
 import type { Post, Profile, Publisher } from "@/lib/types";
 
 type Setting = { id: string; section_name: string; content_json: Record<string, string> };
@@ -39,12 +40,14 @@ export default function AdminClient({
   publishers?: Publisher[];
   publishersMigrationPending?: boolean;
 }) {
-  const [tab, setTab] = useState<"posts" | "publishers" | "reports" | "pages" | "users" | "feedback">("posts");
+  const [tab, setTab] = useState<"posts" | "publishers" | "living" | "reports" | "pages" | "users" | "feedback">("posts");
   const unread = feedback.filter((x) => x.status === "new").length;
   const openReports = reports.filter((x) => x.status === "open").length;
+  const livingConfig = settings.find((s) => s.section_name === "living_science")?.content_json ?? {};
   const tabs = [
     ["posts", "Posts"],
     ["publishers", `Publishers (${publishers.length})`],
+    ["living", "Living Science"],
     ["reports", `Reports${openReports ? ` (${openReports})` : ""}`],
     ["pages", "Static pages"],
     ...(role === "admin" ? [["users", "Users"], ["feedback", `Feedback${unread ? ` (${unread})` : ""}`]] : []),
@@ -66,6 +69,7 @@ export default function AdminClient({
           migrationPending={publishersMigrationPending}
         />
       )}
+      {tab === "living" && <LivingScienceAdminTab initial={livingConfig} />}
       {tab === "pages" && <PagesTab settings={settings} />}
       {tab === "users" && role === "admin" && <UsersTab users={users} meId={meId} isOwner={isOwner} />}
       {tab === "feedback" && role === "admin" && <FeedbackTab items={feedback} />}

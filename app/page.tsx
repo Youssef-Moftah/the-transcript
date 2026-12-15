@@ -4,6 +4,7 @@ import CinematicIntro from "@/components/CinematicIntro";
 import PostRow from "@/components/PostRow";
 import { getProfile } from "@/lib/supabase/server";
 import { mergeSettings, pick } from "@/lib/defaults";
+import { resolveFeaturedSpecimen } from "@/lib/specimens";
 import type { Post } from "@/lib/types";
 
 export const revalidate = 0;
@@ -18,7 +19,8 @@ export default async function Home() {
     supabase.from("posts").select("id,title,metadata").eq("status", "published").eq("post_type", "audio").order("created_at", { ascending: false }).limit(1),
   ]);
   const s = mergeSettings((settingsRows ?? []) as never);
-  const hero = pick(s, "hero"), intro = pick(s, "intro");
+  const hero = pick(s, "hero"), intro = pick(s, "intro"), living = pick(s, "living_science");
+  const featuredSpecimen = resolveFeaturedSpecimen(living);
   const list = (posts ?? []) as Post[];
   const ids = list.map((p) => p.id);
   const stats = (ids.length ? (await supabase.from("post_stats").select("*").in("post_id", ids)).data : []) as Stat[] | null;
@@ -35,7 +37,14 @@ export default async function Home() {
       <CinematicIntro />
 
       <div className="surface-dark bleed bg-[#090A0C] text-[#F2EFE9]">
-        <Hero compact line1={hero.line1} line2={hero.line2} intro={intro.text}>
+        <Hero
+          compact
+          line1={hero.line1}
+          line2={hero.line2}
+          intro={intro.text}
+          featuredSpecimenId={featuredSpecimen.id}
+          livingTagline={living.tagline}
+        >
           <div className="mt-9 flex flex-wrap gap-4">
             <Link
               href="/articles"
